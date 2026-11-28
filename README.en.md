@@ -18,7 +18,7 @@ All signing and verification happens on your device. The project is built with *
 
 ## Downloads
 
-Latest release: **1.1.7** — updated app icon.
+ApkSigner release: **1.1.7** — updated app icon.
 
 - **[Download APK 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.7.Release.apk)** — ready to install and use.
 - **[Download the CodeAssist project 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-7.caproj)** — ready to import and tinker with.
@@ -46,6 +46,10 @@ Latest release: **1.1.7** — updated app icon.
 <img src=".github/assets/keystore-generator.svg" width="88" alt="Xync KeyGen logo" />
 
 **Xync KeyGen** is a separate companion app for creating keystores on Android. Its CodeAssist source is in [`KeystoreGenerator/project/`](KeystoreGenerator/project/), with version **1.0.8 Release** listed in the project configuration.
+
+- **[Download Keystore Generator 1.0.8](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.0.8.Release.apk)** — ready-to-use APK.
+- **[Download the CodeAssist KeyGen project 1.0.8](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-0-8.caproj.zip)** — archive ready to import.
+- **[View the KeyGen release](https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen)** — release details and files.
 
 KeyGen offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats with RSA, EC, or DSA. Results are saved to `/storage/emulated/0/Xync KeyGen/` after all files access is granted. Format and algorithm support can vary between tools; this repository's ApkSigner accepts `.jks` and `.p12` files, not `.bks` or `.pfx`. Keep keystores and passwords safe, and avoid legacy or weak algorithms for new releases.
 
