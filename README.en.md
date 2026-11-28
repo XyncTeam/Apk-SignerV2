@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="project/app/src/main/assets/branding/logo.svg" width="112" alt="Xync APK Signer logo" />
+  <img src=".github/assets/apksigner.svg" width="112" alt="Xync APK Signer logo" />
 </p>
 
 <h1 align="center">Xync APK Signer V2</h1>
@@ -24,7 +24,7 @@ Latest release: **1.1.7** — updated app icon.
 - **[Download the CodeAssist project 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-7.caproj)** — ready to import and tinker with.
 - **[All releases](https://github.com/XyncTeam/Apk-SignerV2/releases)** — see release notes and files.
 
-**Requires Android 11 / API 30 or newer.** The source in this branch's `project/` folder still lists version **1.1.6**; use the CodeAssist archive above for the 1.1.7 release project.
+**Requires Android 11 / API 30 or newer.** The ApkSigner source in `ApkSigner/project/` currently lists version **1.1.7**.
 
 ## What can it do?
 
@@ -43,9 +43,11 @@ Latest release: **1.1.7** — updated app icon.
 
 ## Keystore Generator
 
-**Xync KeyGen** is planned as a separate companion app for creating keystores on Android. The `KeystoreGen/` folder will be added once its project is imported; it is **not in the repository yet**.
+<img src=".github/assets/keystore-generator.svg" width="88" alt="Xync KeyGen logo" />
 
-The planned project offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats, with RSA, EC, or DSA algorithms. Generated keystores are intended for signing tools that support the selected format and algorithm; support can vary between tools. Keep keystores and passwords safe, and avoid legacy or weak algorithms for new releases.
+**Xync KeyGen** is a separate companion app for creating keystores on Android. Its CodeAssist source is in [`KeystoreGenerator/project/`](KeystoreGenerator/project/), with version **1.0.8 Release** listed in the project configuration.
+
+KeyGen offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats with RSA, EC, or DSA. Results are saved to `/storage/emulated/0/Xync KeyGen/` after all files access is granted. Format and algorithm support can vary between tools; this repository's ApkSigner accepts `.jks` and `.p12` files, not `.bks` or `.pfx`. Keep keystores and passwords safe, and avoid legacy or weak algorithms for new releases.
 
 ## How to sign an APK
 
@@ -115,11 +117,11 @@ Current build configuration:
 
 This is **not a standard Gradle project**: the repository currently uses `module.toml` and does not include a Gradle Wrapper. Don't expect `./gradlew` or a standard Android Studio workflow to work without adapting the build configuration first.
 
-A ZIP from **Code → Download ZIP** is not automatically a `.caproj` archive either; extract it first, then open the correct `project/` folder.
+A ZIP from **Code → Download ZIP** is not automatically a `.caproj` archive; extract it first, then open `ApkSigner/project/` or `KeystoreGenerator/project/` for the app you want to work on.
 
 ### Turn debug logging on or off
 
-In [`DebugApp.java`](project/app/src/main/java/com/xync/apksigner/DebugApp.java):
+In [`DebugApp.java`](ApkSigner/project/app/src/main/java/com/xync/apksigner/DebugApp.java):
 
 ```java
 public static final boolean DEBUG_ENABLED = false;
@@ -138,28 +140,29 @@ Rebuild after changing the value. The source checked for this README uses `false
 | Cannot open a keystore | Check the file, alias, keystore password, and private-key password. Store and key passwords can differ. |
 | V4 is not checked | Make sure the matching `.idsig` is available, or select it manually from the result dialog. |
 | The APK cannot update an existing app | Make sure the signing identity matches or that rotation supports the intended upgrade path. |
-| D8 complains about `nest mates` / `project-changed.jar` | Stop the build, clean the project or remove **`project/app/build/`** from the repository root, reopen the project, and build again. Do not delete `src/`. |
+| D8 complains about `nest mates` / `project-changed.jar` | Stop the build, clean the project or remove **`ApkSigner/project/app/build/`** from the repository root, reopen the project, and build again. Do not delete `src/`. |
 
 ## Project layout
 
 ```text
 Apk-SignerV2/
+├── .github/assets/
+│   ├── apksigner.svg
+│   └── keystore-generator.svg
+├── ApkSigner/
+│   └── project/
+│       └── app/
+│           ├── module.toml
+│           └── src/main/
+├── KeystoreGenerator/
+│   └── project/
+│       └── app/
+│           ├── module.toml
+│           └── src/main/
 ├── LICENSE
 ├── README.md
-├── README.en.md
-├── manifest.json
-└── project/
-    └── app/
-        ├── module.toml
-        └── src/main/
-            ├── AndroidManifest.xml
-            ├── assets/branding/logo.svg
-            ├── java/com/xync/apksigner/
-            │   └── helper/
-            └── res/
+└── README.en.md
 ```
-
-The planned `KeystoreGen/` folder is not shown above because its project has not been imported yet.
 
 ## Contributing & reporting bugs
 
