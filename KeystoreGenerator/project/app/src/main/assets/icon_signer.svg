@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="android" x1="8" y1="14" x2="45" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#D5FFE4"/><stop offset="1" stop-color="#76E8BC"/></linearGradient>
+    <linearGradient id="gear" x1="35" y1="32" x2="55" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#B5C7FF"/></linearGradient>
+  </defs>
+  <path d="M17,10 L20.5,16.5 M38.5,10 L35,16.5" fill="none" stroke="#D5FFE4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M8,29 C9.2,20.5 16.8,14.5 27.8,14.5 C38.8,14.5 46.4,20.5 47.6,29 Z" fill="url(#android)"/>
+  <path d="M10,32 H45.7 V40.5 C45.7,46.2 41,50 35.5,50 H20.5 C14.7,50 10,45.8 10,40.5 Z" fill="url(#android)"/>
+  <path d="M6.5,34 L6.5,42 M49.5,33.5 L49.5,39 M18.5,49 L18.5,55 M30,49 L30,55" fill="none" stroke="#A6F5CD" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="20" cy="23" r="1.55" fill="#3B3C94"/><circle cx="35.5" cy="23" r="1.55" fill="#3B3C94"/>
+  <circle cx="45" cy="44" r="14" fill="#4741AC"/>
+  <path d="M42.64,35.21 L43.09,31.95 L46.91,31.95 L47.36,35.21 L47.36,35.21 L49.37,32.61 L52.68,34.52 L51.43,37.57 L51.43,37.57 L54.48,36.32 L56.39,39.63 L53.79,41.64 L53.79,41.64 L57.05,42.09 L57.05,45.91 L53.79,46.36 L53.79,46.36 L56.39,48.37 L54.48,51.68 L51.43,50.43 L51.43,50.43 L52.68,53.48 L49.37,55.39 L47.36,52.79 L47.36,52.79 L46.91,56.05 L43.09,56.05 L42.64,52.79 L42.64,52.79 L40.63,55.39 L37.32,53.48 L38.57,50.43 L38.57,50.43 L35.52,51.68 L33.61,48.37 L36.21,46.36 L36.21,46.36 L32.95,45.91 L32.95,42.09 L36.21,41.64 L36.21,41.64 L33.61,39.63 L35.52,36.32 L38.57,37.57 L38.57,37.57 L37.32,34.52 L40.63,32.61 L42.64,35.21 Z" fill="url(#gear)"/>
+  <circle cx="45" cy="44" r="4.4" fill="#4741AC"/>
+  <circle cx="45" cy="44" r="1.2" fill="#98ABD9"/>
+</svg>

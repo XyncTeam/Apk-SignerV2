@@ -2,8 +2,8 @@
   "version": 1,
   "projects": [
     {
-      "id": "Xync ApkSigner 1.1.6",
-      "name": "Xync ApkSigner 1.1.6",
+      "id": "Keystore Generator 1.0.8",
+      "name": "Keystore Generator 1.0.8",
       "root": "",
       "buildSystem": "native",
       "settings": {},

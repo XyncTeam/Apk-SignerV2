@@ -1,6 +1,6 @@
 #v2
-3
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/AndroidManifest.xml	0	2	text
+0
 /storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/java/com/xync/apksigner/MainActivity.java	8398	174	text
 /storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/java/com/xync/apksigner/helper/ApkVerifyHelper.java	15278	265	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/java/com/xync/apksigner/DebugApp.java	608	5	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/java/com/xync/apksigner/DebugApp.java	608	21	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/xync-apksigner-1-1-1/app/src/main/res/drawable/ic_app_logo.xml	0	0	text

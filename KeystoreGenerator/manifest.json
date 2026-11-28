@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "kind": "project",
+  "name": "Keystore Generator 1.0.8",
+  "description": "Generate keystore for Sign an apk",
+  "author": "XyncTeam",
+  "createdBy": "CodeAssist",
+  "exportedAt": 1795883510896,
+  "isAndroid": true,
+  "packageName": "com.xync.keystoregenerator",
+  "moduleCount": 1,
+  "modules": [
+    "app"
+  ],
+  "moduleInfos": [
+    {
+      "name": "app",
+      "path": "app",
+      "type": "android-app",
+      "files": 18,
+      "size": 63330
+    }
+  ],
+  "fileCount": 21,
+  "uncompressedSize": 64835,
+  "hasBundledDeps": true,
+  "iconEntry": null,
+  "store": null
+}

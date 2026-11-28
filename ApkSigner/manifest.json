@@ -1,11 +1,11 @@
 {
   "format": 1,
   "kind": "project",
-  "name": "Xync ApkSigner 1.1.6",
-  "description": "No Debug",
+  "name": "ApkSigner 1.1.7",
+  "description": "update icon app",
   "author": "XyncTeam",
   "createdBy": "CodeAssist",
-  "exportedAt": 1795845074558,
+  "exportedAt": 1795883482343,
   "isAndroid": true,
   "packageName": "com.xync.apksigner",
   "moduleCount": 1,
@@ -17,12 +17,12 @@
       "name": "app",
       "path": "app",
       "type": "android-app",
-      "files": 32,
-      "size": 161488
+      "files": 33,
+      "size": 166290
     }
   ],
-  "fileCount": 35,
-  "uncompressedSize": 162941,
+  "fileCount": 36,
+  "uncompressedSize": 168168,
   "hasBundledDeps": true,
   "iconEntry": null,
   "store": null

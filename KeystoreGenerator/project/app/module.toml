@@ -3,7 +3,7 @@ version = 2
 [module]
 type = "android-app"
 name = "app"
-languageLevel = "JAVA_11"
+languageLevel = "JAVA_8"
 output = "build/classes"
 
 [sourceSets.androidTest]
@@ -44,16 +44,16 @@ java = ["src/test/java", "src/test/kotlin"]
 resources = ["src/test/resources"]
 
 [dependencies]
-implementation = ["com.android.tools.build:apksig:8.7.2", "com.google.android.material:material:1.14.0", "androidx.appcompat:appcompat:1.8.0", "androidx.core:core:1.18.0", "org.bouncycastle:bcprov-jdk18on:1.78.1"]
+implementation = ["com.madgag.spongycastle:core:1.58.0.0", "com.madgag.spongycastle:prov:1.58.0.0", "com.caverock:androidsvg-aar:1.4"]
 
 [android]
-namespace = "com.xync.apksigner"
+namespace = "com.xync.keystoregenerator"
 compileSdk = 36
 minSdk = 30
 targetSdk = 36
 manifest = "src/main/AndroidManifest.xml"
 versionCode = 5
-versionName = "1.1.6 Release"
+versionName = "1.0.8 Release"
 isApplication = true
 manifestPlaceholders = []
 buildConfigFields = []
