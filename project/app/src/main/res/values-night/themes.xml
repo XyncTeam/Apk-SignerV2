@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.App" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#C4B5FD</item>
+        <item name="colorOnPrimary">#26164C</item>
+        <item name="colorPrimaryContainer">#49376C</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#79E7CF</item>
+        <item name="colorOnSecondary">#00382D</item>
+        <item name="colorSecondaryContainer">#075144</item>
+        <item name="colorOnSecondaryContainer">#9AF6DE</item>
+        <item name="colorTertiary">#A8C7FA</item>
+        <item name="colorOnTertiary">#06305F</item>
+        <item name="colorSurface">#15141C</item>
+        <item name="colorOnSurface">#E9E1EF</item>
+        <item name="colorSurfaceVariant">#46424F</item>
+        <item name="colorOnSurfaceVariant">#CBC4D4</item>
+        <item name="colorOutline">#958DA0</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#690005</item>
+        <item name="android:colorBackground">#101218</item>
+        <item name="colorOnBackground">#E9E1EF</item>
+        <item name="materialButtonStyle">@style/Widget.App.Button</item>
+        <item name="checkboxStyle">@style/Widget.Material3.CompoundButton.CheckBox</item>
+        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.App.Dialog</item>
+        <item name="buttonBarButtonStyle">@style/Widget.App.DialogButton</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#101218</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+    <style name="Widget.App.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+    <style name="Widget.App.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="ThemeOverlay.App.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="buttonBarButtonStyle">@style/Widget.App.DialogButton</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.App.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.App.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.App.DialogButton</item>
+    </style>
+</resources>

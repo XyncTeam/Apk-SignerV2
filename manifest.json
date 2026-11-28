@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "kind": "project",
+  "name": "Xync ApkSigner 1.1.6",
+  "description": "No Debug",
+  "author": "XyncTeam",
+  "createdBy": "CodeAssist",
+  "exportedAt": 1795845074558,
+  "isAndroid": true,
+  "packageName": "com.xync.apksigner",
+  "moduleCount": 1,
+  "modules": [
+    "app"
+  ],
+  "moduleInfos": [
+    {
+      "name": "app",
+      "path": "app",
+      "type": "android-app",
+      "files": 32,
+      "size": 161488
+    }
+  ],
+  "fileCount": 35,
+  "uncompressedSize": 162941,
+  "hasBundledDeps": true,
+  "iconEntry": null,
+  "store": null
+}
