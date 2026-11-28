@@ -1,2 +1,172 @@
-# Apk-SignerV2
-Application to Sign an apk 
+<p align="center">
+  <img src="project/app/src/main/assets/branding/logo.svg" width="112" alt="Logo Xync APK Signer" />
+</p>
+
+<h1 align="center">Xync APK Signer V2</h1>
+
+<p align="center">Sign APK, rotasi key, dan cek signature langsung dari HP.</p>
+
+<p align="center"><strong>Bahasa Indonesia</strong> · <a href="README.en.md">English</a></p>
+
+---
+
+## ApkSigner
+
+**Xync APK Signer V2** itu aplikasi Android buat nandatanganin APK sekaligus ngecek signature APK lain. Mau pakai keystore sendiri, rotasi dari key lama ke key baru, atau sekadar lihat fingerprint sertifikat? Semua bisa dari HP, tanpa root.
+
+Semua proses signing dan verifikasi dikerjain langsung di perangkat. Project ini dibangun pakai **Java** dengan format project native **CodeAssist**.
+
+## Download
+
+Versi yang tercantum di konfigurasi project waktu README ini dibikin: **1.1.6 Release**.
+
+- **[Download APK 1.1.6](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.6.Release.apk)** — buat langsung dipakai.
+- **[Download project CodeAssist](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/ApkSigner.Nodebug.caproj.zip)** — buat diimpor dan dioprek.
+- **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — cek di sini kalau ada versi lebih baru.
+
+**Minimal Android 11 / API 30.**
+
+## Bisa ngapain aja
+
+| Fitur | Detail |
+| --- | --- |
+| Sign APK | Pilih skema V1, V2, V3, V3.1, dan V4 sesuai kebutuhan. |
+| Keystore sendiri | Impor file `.jks` atau `.p12`. |
+| Daftar keystore | Pilih atau hapus key lewat dialog, maksimal 10 item per halaman pakai tombol Prev/Next. |
+| Rotasi key V3.1 | Input key lama dan key baru, masing-masing pakai alias dan password sendiri. |
+| Password key terpisah | Pas rotasi, ada kolom opsional kalau password private key beda dari password keystore. |
+| Cek signature | Periksa V1, V2, V3, V3.1, dan V4 kalau file pendampingnya tersedia. |
+| Detail sertifikat | Lihat subject, issuer, serial, algoritma, masa berlaku, fingerprint SHA-256/SHA-1, plus riwayat rotasi kalau ada. |
+| Deteksi file V4 | Cari `.idsig`/`.idsign` di folder APK yang bisa diakses, atau pilih manual kalau perlu. |
+| Tampilan | Material 3, animasi centang, dan status bawah yang auto-hilang sekitar 3 detik. |
+| Debug switch | Logging aplikasi bisa dinyalain atau dimatiin lewat `DEBUG_ENABLED`. |
+
+## Cara sign APK
+
+1. Buka aplikasinya. Kalau diminta, izinkan **akses semua file** biar hasilnya bisa disimpan ke penyimpanan bersama.
+2. Pilih APK yang mau di-sign.
+3. Impor keystore `.jks` / `.p12`, atau pilih dari daftar keystore tersimpan.
+4. Isi alias dan password yang sesuai.
+5. Pilih skema signing, lalu tekan **Sign APK**.
+6. Cek hasilnya di folder output.
+
+**V4 butuh V2 atau V3 aktif.** File V4 disimpan terpisah dari APK, bukan dimasukin ke dalam APK.
+
+### Mau rotasi key V3.1?
+
+1. Aktifin **V3.1**.
+2. Pakai input keystore utama buat **key lama**.
+3. Pilih **key baru**, lalu isi alias dan password-nya.
+4. Kalau password private key beda, isi kolom password key yang opsional.
+5. Jalanin signing. Aplikasi bakal bikin lineage dari key lama ke key baru.
+
+Rotasi ditargetin mulai **Android 13 / API 33**. Key baru dipakai mulai versi tersebut; versi Android sebelumnya yang didukung APK tetap pakai key lama lewat skema yang sesuai.
+
+## Cara cek signature APK
+
+1. Tekan **Cek Signature APK · V1–V4**.
+2. Pilih APK yang mau dicek.
+3. Baca status skema, detail sertifikat, dan fingerprint di dialog hasil. Tombol **Salin** bisa dipakai buat nyalin laporan.
+4. Kalau file V4 ada di folder yang bisa diakses, aplikasi bakal nyoba nemuin otomatis. Kalau provider membatasi akses folder, pakai **Pilih .idsig**.
+
+Tanpa file pendamping, V1/V2/V3/V3.1 tetap diperiksa. **V4 ditandai tidak diperiksa**, bukan langsung dianggap gagal. Signature yang valid juga bukan jaminan APK aman atau berasal dari pengembang yang kamu percaya.
+
+## Hasilnya disimpan di mana?
+
+**Tanpa V4:**
+
+```text
+/storage/emulated/0/Xync ApkSigner/
+└── nama_signed.apk
+```
+
+**Dengan V4:**
+
+```text
+/storage/emulated/0/Xync ApkSigner/V4_Signed/
+├── nama_signed.apk
+└── nama_signed.apk.idsig
+```
+
+Kalau nama file udah dipakai, aplikasi nambahin nomor biar hasil sebelumnya nggak ketimpa. Lokasi di atas cuma contoh buat penyimpanan utama pengguna Android.
+
+## Mau build sendiri?
+
+### Lewat file project rilis
+
+Download arsip project dari [Releases](https://github.com/XyncTeam/Apk-SignerV2/releases), lalu impor lewat fitur import project CodeAssist. Paketnya pakai format `.caproj` / `.caproj.zip`.
+
+### Lewat source di repo
+
+```sh
+git clone https://github.com/XyncTeam/Apk-SignerV2.git
+```
+
+Buka folder **`Apk-SignerV2/project/`** sebagai project native di CodeAssist. Folder ini berisi modul `app/` dengan konfigurasi `module.toml`. Biarin dependency selesai di-resolve, lalu jalanin build.
+
+Konfigurasi build saat ini:
+
+| Komponen | Versi |
+| --- | --- |
+| Java language level | 11 |
+| compileSdk / targetSdk | 36 / 36 |
+| minSdk | 30 |
+| Android apksig | 8.7.2 |
+| Material Components | 1.14.0, pakai tema Material 3 |
+| Bouncy Castle | 1.78.1 |
+
+Ini **bukan project Gradle standar**: repo saat ini pakai `module.toml` dan nggak nyertain Gradle Wrapper. Jadi, jangan langsung ngandelin `./gradlew` atau workflow Android Studio tanpa adaptasi konfigurasi build.
+
+ZIP dari tombol **Code → Download ZIP** juga bukan otomatis arsip `.caproj`; ekstrak dulu terus buka folder `project/` yang bener.
+
+### Nyalain / matiin debug
+
+Di [`DebugApp.java`](project/app/src/main/java/com/xync/apksigner/DebugApp.java):
+
+```java
+public static final boolean DEBUG_ENABLED = false;
+```
+
+- `true`: logging debug aplikasi aktif, termasuk file log dan capture logcat proses aplikasi.
+- `false`: fitur logging debug tersebut dimatiin.
+
+Build ulang setelah ngubah nilainya. Source yang diperiksa buat README ini pakai `false`.
+
+## Kalau ada kendala
+
+| Kendala | Coba ini |
+| --- | --- |
+| Output nggak bisa ditulis | Cek izin akses semua file dan ketersediaan penyimpanan. |
+| Keystore gagal dibuka | Cek file, alias, password keystore, dan password private key. Password store sama key bisa beda. |
+| V4 belum diperiksa | Pastiin `.idsig` yang cocok tersedia, atau pilih manual dari dialog hasil. |
+| APK nggak bisa meng-update aplikasi lama | Pastiin signing identity cocok atau rotasinya memang mendukung jalur update tersebut. |
+| D8 ngeluh soal `nest mates` / `project-changed.jar` | Hentikan build, clean project atau hapus **`project/app/build/`** dari root repo, lalu buka ulang project dan build lagi. Jangan hapus `src/`. |
+
+## Struktur singkat
+
+```text
+Apk-SignerV2/
+├── LICENSE
+├── README.md
+├── README.en.md
+├── manifest.json
+└── project/
+    └── app/
+        ├── module.toml
+        └── src/main/
+            ├── AndroidManifest.xml
+            ├── assets/branding/logo.svg
+            ├── java/com/xync/apksigner/
+            │   └── helper/
+            └── res/
+```
+
+## Kontribusi & laporan bug
+
+Ada bug atau ide fitur? [Buka issue](https://github.com/XyncTeam/Apk-SignerV2/issues) atau kirim pull request. Biar gampang dicek, sertakan versi aplikasi, versi Android, langkah reproduksi, dan pesan error yang relevan. Kalau perlu log, bersihin dulu data sensitifnya.
+
+## Lisensi
+
+Project ini pakai **[Apache License 2.0](LICENSE)**. Dependency pihak ketiga tetap ikut lisensi masing-masing.
+
+Created By **[XyncTeam](https://github.com/XyncTeam)**.
