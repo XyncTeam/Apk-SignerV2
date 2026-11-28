@@ -96,14 +96,6 @@ If a filename is already taken, the app adds a number so the previous result is 
 
 Download the project archive from [Releases](https://github.com/XyncTeam/Apk-SignerV2/releases), then import it using CodeAssist's project import feature. The package uses the `.caproj` / `.caproj.zip` format.
 
-### From the source in this repo
-
-```sh
-git clone https://github.com/XyncTeam/Apk-SignerV2.git
-```
-
-Open **`Apk-SignerV2/project/`** as a native project in CodeAssist. This folder contains the `app/` module and its `module.toml` configuration. Let the dependencies finish resolving, then run the build.
-
 Current build configuration:
 
 | Component | Version |
