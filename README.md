@@ -18,13 +18,13 @@ Semua proses signing dan verifikasi dikerjain langsung di perangkat. Project ini
 
 ## Download
 
-Versi yang tercantum di konfigurasi project waktu README ini dibikin: **1.1.6 Release**.
+Rilis terbaru: **1.1.7** — pembaruan ikon aplikasi.
 
-- **[Download APK 1.1.6](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.6.Release.apk)** — buat langsung dipakai.
-- **[Download project CodeAssist](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/ApkSigner.Nodebug.caproj.zip)** — buat diimpor dan dioprek.
-- **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — cek di sini kalau ada versi lebih baru.
+- **[Download APK 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.7.Release.apk)** — buat langsung dipakai.
+- **[Download project CodeAssist 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-7.caproj)** — buat diimpor dan dioprek.
+- **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — lihat catatan dan file rilis.
 
-**Minimal Android 11 / API 30.**
+**Minimal Android 11 / API 30.** Source di folder `project/` pada branch ini masih mencantumkan versi **1.1.6**; buat project rilis 1.1.7, pakai arsip CodeAssist di atas.
 
 ## Bisa ngapain aja
 
@@ -40,6 +40,12 @@ Versi yang tercantum di konfigurasi project waktu README ini dibikin: **1.1.6 Re
 | Deteksi file V4 | Cari `.idsig`/`.idsign` di folder APK yang bisa diakses, atau pilih manual kalau perlu. |
 | Tampilan | Material 3, animasi centang, dan status bawah yang auto-hilang sekitar 3 detik. |
 | Debug switch | Logging aplikasi bisa dinyalain atau dimatiin lewat `DEBUG_ENABLED`. |
+
+## Keystore Generator
+
+**Xync KeyGen** direncanakan sebagai aplikasi pendamping terpisah buat bikin keystore langsung di Android. Folder `KeystoreGen/` akan ditambahkan setelah project-nya diimpor; saat ini folder tersebut **belum tersedia di repo**.
+
+Project yang direncanakan menyediakan format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS, dengan pilihan algoritma RSA, EC, atau DSA. Keystore hasilnya ditujukan untuk dipakai di tool signing yang mendukung format dan algoritma yang dipilih; ketersediaan dukungan bisa berbeda antar-tool. Simpan keystore dan password dengan aman, serta hindari opsi legacy atau algoritma lemah buat rilis baru.
 
 ## Cara sign APK
 
@@ -152,6 +158,8 @@ Apk-SignerV2/
             │   └── helper/
             └── res/
 ```
+
+Folder `KeystoreGen/` belum ditampilkan di struktur ini karena project-nya masih menunggu impor.
 
 ## Kontribusi & laporan bug
 

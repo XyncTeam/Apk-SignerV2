@@ -18,13 +18,13 @@ All signing and verification happens on your device. The project is built with *
 
 ## Downloads
 
-The version listed in the project configuration when this README was written is **1.1.6 Release**.
+Latest release: **1.1.7** — updated app icon.
 
-- **[Download APK 1.1.6](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.6.Release.apk)** — ready to install and use.
-- **[Download the CodeAssist project](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/ApkSigner.Nodebug.caproj.zip)** — ready to import and tinker with.
-- **[All releases](https://github.com/XyncTeam/Apk-SignerV2/releases)** — check here for newer versions.
+- **[Download APK 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.7.Release.apk)** — ready to install and use.
+- **[Download the CodeAssist project 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-7.caproj)** — ready to import and tinker with.
+- **[All releases](https://github.com/XyncTeam/Apk-SignerV2/releases)** — see release notes and files.
 
-**Requires Android 11 / API 30 or newer.**
+**Requires Android 11 / API 30 or newer.** The source in this branch's `project/` folder still lists version **1.1.6**; use the CodeAssist archive above for the 1.1.7 release project.
 
 ## What can it do?
 
@@ -40,6 +40,12 @@ The version listed in the project configuration when this README was written is 
 | V4 file discovery | Look for `.idsig`/`.idsign` files in the APK's folder when it is accessible, or select one manually if needed. |
 | Interface | Material 3, an animated checkmark, and a bottom status area that disappears after about three seconds. |
 | Debug switch | Turn application logging on or off through `DEBUG_ENABLED`. |
+
+## Keystore Generator
+
+**Xync KeyGen** is planned as a separate companion app for creating keystores on Android. The `KeystoreGen/` folder will be added once its project is imported; it is **not in the repository yet**.
+
+The planned project offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats, with RSA, EC, or DSA algorithms. Generated keystores are intended for signing tools that support the selected format and algorithm; support can vary between tools. Keep keystores and passwords safe, and avoid legacy or weak algorithms for new releases.
 
 ## How to sign an APK
 
@@ -152,6 +158,8 @@ Apk-SignerV2/
             │   └── helper/
             └── res/
 ```
+
+The planned `KeystoreGen/` folder is not shown above because its project has not been imported yet.
 
 ## Contributing & reporting bugs
 
