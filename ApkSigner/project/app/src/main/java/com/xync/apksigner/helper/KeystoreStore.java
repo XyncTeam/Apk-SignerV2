@@ -5,7 +5,6 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 
-import com.xync.apksigner.DebugApp;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -69,13 +68,32 @@ public final class KeystoreStore {
                 throw new IOException("Gagal menyimpan file keystore");
             }
             committed = true;
-            DebugApp.i("Keystore saved: " + target.getAbsolutePath()
-                    + " (" + target.length() + " bytes)");
             return target;
         } finally {
-            if (!committed && temp.exists() && !temp.delete()) {
-                DebugApp.w("Gagal membersihkan file impor sementara");
+            if (!committed && temp.exists()) temp.delete();
+        }
+    }
+
+    public static synchronized File saveBytes(Context ctx, byte[] bytes, String name) throws IOException {
+        if (bytes == null || bytes.length == 0 || bytes.length > 256 * 1024) throw new IOException("Ukuran keystore tidak valid");
+        if (name == null || !hasKeystoreExt(name)) throw new IOException("Hanya file .jks dan .p12 yang didukung");
+        String clean = sanitize(name);
+        if (!hasKeystoreExt(clean)) throw new IOException("Nama file tidak valid");
+        File dir = getDir(ctx);
+        File target = uniqueTarget(dir, clean);
+        File temp = File.createTempFile("import_", ".tmp", dir);
+        boolean committed = false;
+        try {
+            try (FileOutputStream out = new FileOutputStream(temp)) {
+                out.write(bytes);
+                out.flush();
+                out.getFD().sync();
             }
+            if (!temp.renameTo(target)) throw new IOException("Gagal menyimpan keystore");
+            committed = true;
+            return target;
+        } finally {
+            if (!committed && temp.exists()) temp.delete();
         }
     }
 
@@ -92,8 +110,7 @@ public final class KeystoreStore {
 
     public static void delete(File f) {
         if (f != null && f.exists()) {
-            boolean ok = f.delete();
-            DebugApp.i("Keystore delete " + (ok ? "OK" : "FAIL") + ": " + f.getName());
+            f.delete();
         }
     }
 
@@ -110,7 +127,6 @@ public final class KeystoreStore {
             }
         } catch (RuntimeException e) {
 
-            DebugApp.w("Nama file dari provider tidak tersedia: " + e.getMessage());
         }
         if (fallback != null && !fallback.isEmpty()) return fallback;
         String segment = uri.getLastPathSegment();

@@ -3,7 +3,6 @@ package com.xync.apksigner.helper;
 import android.content.Context;
 import android.net.Uri;
 
-import com.xync.apksigner.DebugApp;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -25,7 +24,6 @@ public final class FileHelper {
             if (in == null) throw new IOException("ContentResolver stream null");
             copy(in, os);
         }
-        DebugApp.i("copyUri -> " + out.getAbsolutePath() + " (" + out.length() + " bytes)");
         return out;
     }
 

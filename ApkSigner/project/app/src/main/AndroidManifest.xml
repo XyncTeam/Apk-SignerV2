@@ -4,8 +4,13 @@
 
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
+    <permission android:name="com.xync.apksigner.permission.IMPORT_KEYSTORE" android:protectionLevel="signature" />
+
+    <queries>
+        <package android:name="com.xync.keystoregenerator" />
+    </queries>
+
     <application
-        android:name=".DebugApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_app_logo"
         android:label="@string/app_name"
@@ -21,6 +26,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name=".KeystoreImportProvider"
+            android:authorities="com.xync.apksigner.keystoreimport"
+            android:exported="true"
+            android:permission="com.xync.apksigner.permission.IMPORT_KEYSTORE" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

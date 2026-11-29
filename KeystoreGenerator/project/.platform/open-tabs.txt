@@ -1,6 +1,5 @@
 #v2
 0
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator/app/src/main/java/com/xync/keystoregenerator/MainActivity.java	21656	361	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator/app/src/main/AndroidManifest.xml	798	0	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator/app/src/main/res/layout/activity_main.xml	10589	45	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator/app/src/main/java/com/xync/keystoregenerator/KeystoreEngine.java	8932	121	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator-1-0-9/app/src/main/java/com/xync/keystoregenerator/MainActivity.java	12540	178	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator-1-0-9/app/src/main/java/com/xync/keystoregenerator/KeystoreEngine.java	0	0	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/keystore-generator-1-0-9/app/src/main/AndroidManifest.xml	0	0	text

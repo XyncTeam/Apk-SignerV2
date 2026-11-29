@@ -7,12 +7,15 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ProviderInfo;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.ColorDrawable;
 import android.widget.FrameLayout;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.Typeface;
@@ -76,7 +79,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.iconKey).setBackground(bg("#292E5E", null, 13));
         findViewById(R.id.iconCert).setBackground(bg("#26365D", null, 13));
         findViewById(R.id.iconNotice).setBackground(bg("#4A3926", null, 11));
-        findViewById(R.id.saveHint).setBackground(bg("#101B2D", "#253650", 13));
         progressPanel = findViewById(R.id.progressPanel);
         progressPanel.setBackground(bg("#171F3B", "#3D477D", 13));
         findViewById(R.id.status).setBackground(bg("#102F28", "#255B48", 13));
@@ -194,12 +196,73 @@ public class MainActivity extends Activity {
         outState.putBoolean("pendingSaveAfterPermission", pendingSaveAfterPermission);
         super.onSaveInstanceState(outState);
     }
+    private boolean isSignerInstalled() {
+        try {
+            return getPackageManager().getApplicationInfo("com.xync.apksigner", 0).enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+    private void saveLocally() {
+        if (!Environment.isExternalStorageManager()) openStorageSettings(true);
+        else createKeystore(false);
+    }
     private void chooseDestination() {
-        if (!Environment.isExternalStorageManager()) {
-            openStorageSettings(true);
+        if (!isSignerInstalled()) {
+            saveLocally();
             return;
         }
-        createKeystore();
+        View content = getLayoutInflater().inflate(R.layout.dialog_path_destination, null);
+        content.findViewById(R.id.dialogCard).setBackground(bg("#121B30", "#303F5C", 22));
+        content.findViewById(R.id.dialogIcon).setBackground(bg("#2C315D", null, 14));
+        content.findViewById(R.id.localIcon).setBackground(bg("#2A3159", null, 11));
+        content.findViewById(R.id.signerIcon).setBackground(bg("#1E3F3D", null, 11));
+        Button cancel = content.findViewById(R.id.dialogCancel);
+        Button create = content.findViewById(R.id.dialogCreate);
+        cancel.setBackground(bg("#202A40", "#35415B", 12));
+        GradientDrawable buttonBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{color("#7967F8"), color("#515EF0")});
+        buttonBg.setCornerRadius(dp(12));
+        create.setBackground(buttonBg);
+        final int[] selected = {0};
+        View local = content.findViewById(R.id.optionLocal);
+        View signer = content.findViewById(R.id.optionSigner);
+        TextView localCheck = content.findViewById(R.id.localCheck);
+        TextView signerCheck = content.findViewById(R.id.signerCheck);
+        Runnable refresh = () -> {
+            boolean localSelected = selected[0] == 0;
+            local.setBackground(bg(localSelected ? "#232B53" : "#101A2B", localSelected ? "#7978F2" : "#30405A", 14));
+            signer.setBackground(bg(localSelected ? "#101A2B" : "#232B53", localSelected ? "#30405A" : "#7978F2", 14));
+            localCheck.setBackground(bg(localSelected ? "#7168EC" : "#101A2B", localSelected ? null : "#64718A", 12));
+            signerCheck.setBackground(bg(localSelected ? "#101A2B" : "#7168EC", localSelected ? "#64718A" : null, 12));
+            localCheck.setText(localSelected ? "✓" : "");
+            signerCheck.setText(localSelected ? "" : "✓");
+            local.setContentDescription("Penyimpanan lokal" + (localSelected ? ", dipilih" : ""));
+            signer.setContentDescription("ApkSigner" + (localSelected ? "" : ", dipilih"));
+        };
+        local.setOnClickListener(v -> { selected[0] = 0; refresh.run(); });
+        signer.setOnClickListener(v -> { selected[0] = 1; refresh.run(); });
+        refresh.run();
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(content).create();
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        create.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (working || !validate()) return;
+            if (selected[0] == 0) {
+                saveLocally();
+            } else if (format.getSelectedItemPosition() == 3) {
+                Toast.makeText(this, "Format BKS belum didukung ApkSigner. Pilih JKS atau PKCS12.", Toast.LENGTH_LONG).show();
+            } else {
+                try {
+                    checkSignerAvailable();
+                    createKeystore(true);
+                } catch (Exception e) {
+                    Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
     }
     private void openStorageSettings(boolean saveAfterPermission) {
         pendingSaveAfterPermission = saveAfterPermission;
@@ -224,7 +287,7 @@ public class MainActivity extends Activity {
         if (!Environment.isExternalStorageManager()) {
             Toast.makeText(this, "Gagal: izin akses semua file belum diberikan.", Toast.LENGTH_LONG).show();
         } else if (shouldSave && !working && validate()) {
-            createKeystore();
+            createKeystore(false);
         }
     }
     private void setInputsEnabled(boolean enabled) {
@@ -301,7 +364,43 @@ public class MainActivity extends Activity {
         if (progressAnimator != null) progressAnimator.cancel();
         super.onDestroy();
     }
-    private void createKeystore() {
+    private void checkSignerAvailable() throws Exception {
+        final String signer = "com.xync.apksigner";
+        final String authority = "com.xync.apksigner.keystoreimport";
+        PackageManager pm = getPackageManager();
+        try {
+            pm.getPackageInfo(signer, 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new Exception("ApkSigner belum terpasang.");
+        }
+        if (pm.checkSignatures(getPackageName(), signer) != PackageManager.SIGNATURE_MATCH) {
+            throw new Exception("Signature KeyGen dan ApkSigner beda. Keduanya harus ditandatangani dengan key yang sama.");
+        }
+        ProviderInfo provider = pm.resolveContentProvider(authority, 0);
+        if (provider == null || !provider.enabled || !provider.exported || !signer.equals(provider.packageName)) {
+            throw new Exception("Update ApkSigner ke versi yang mendukung impor KeyGen.");
+        }
+        if (checkSelfPermission("com.xync.apksigner.permission.IMPORT_KEYSTORE") != PackageManager.PERMISSION_GRANTED) {
+            throw new Exception("Izin impor ApkSigner tidak tersedia. Install ApkSigner terbaru dan pastikan kedua app memakai key yang sama.");
+        }
+    }
+    private String importIntoSigner(String name, byte[] bytes) throws Exception {
+        checkSignerAvailable();
+        if (bytes == null || bytes.length == 0 || bytes.length > 256 * 1024) throw new Exception("Ukuran key terlalu besar buat dikirim ke ApkSigner.");
+        Bundle payload = new Bundle();
+        payload.putString("name", name);
+        payload.putByteArray("bytes", bytes);
+        Bundle response;
+        try {
+            response = getContentResolver().call(Uri.parse("content://com.xync.apksigner.keystoreimport"), "import_keystore", null, payload);
+        } catch (SecurityException e) {
+            throw new Exception("Izin impor ApkSigner ditolak. Pastikan kedua aplikasi ditandatangani dengan key yang sama.");
+        }
+        if (response == null) throw new Exception("ApkSigner tidak memberi respons. Cek daftar keystore sebelum mencoba lagi.");
+        if (!response.getBoolean("ok", false)) throw new Exception("Impor ke ApkSigner gagal: " + response.getString("error", "kesalahan tidak diketahui"));
+        return "Masuk daftar ApkSigner: " + response.getString("name", name);
+    }
+    private void createKeystore(final boolean toSigner) {
         int selection = format.getSelectedItemPosition();
         final String ext = selection == 0 ? ".jks" : selection == 1 ? ".p12" : selection == 2 ? ".pfx" : ".bks";
         String name = text(R.id.filename);
@@ -325,26 +424,32 @@ public class MainActivity extends Activity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
         new Thread(() -> {
             String failure = null;
-            String savedPath = null;
+            String message = null;
             byte[] bytes = null;
             File destination = null;
             boolean completed = false;
             try {
-                File dir = new File(Environment.getExternalStorageDirectory(), "Xync KeyGen");
-                if ((!dir.exists() && !dir.mkdirs()) || !dir.isDirectory()) throw new IOException("Folder Xync KeyGen tidak bisa dibuat.");
                 bytes = KeystoreEngine.generate(type, alias, pass, keyAlg, keySize, sigAlg, years, cn, ou, org, city, state, country);
-                for (int i = 0; i < 10000; i++) {
-                    File candidate = new File(dir, fileBase + (i == 0 ? "" : "_" + i) + ext);
-                    if (candidate.createNewFile()) { destination = candidate; break; }
+                if (toSigner) {
+                    String importName = fileBase + (".pfx".equals(ext) ? ".p12" : ext);
+                    message = importIntoSigner(importName, bytes);
+                    completed = true;
+                } else {
+                    File dir = new File(Environment.getExternalStorageDirectory(), "Xync KeyGen");
+                    if ((!dir.exists() && !dir.mkdirs()) || !dir.isDirectory()) throw new IOException("Folder Xync KeyGen tidak bisa dibuat.");
+                    for (int i = 0; i < 10000; i++) {
+                        File candidate = new File(dir, fileBase + (i == 0 ? "" : "_" + i) + ext);
+                        if (candidate.createNewFile()) { destination = candidate; break; }
+                    }
+                    if (destination == null) throw new IOException("Nama file tidak tersedia.");
+                    try (FileOutputStream output = new FileOutputStream(destination)) {
+                        output.write(bytes);
+                        output.flush();
+                        output.getFD().sync();
+                    }
+                    message = "Disimpan: " + destination.getAbsolutePath();
+                    completed = true;
                 }
-                if (destination == null) throw new IOException("Nama file tidak tersedia.");
-                try (FileOutputStream output = new FileOutputStream(destination)) {
-                    output.write(bytes);
-                    output.flush();
-                    output.getFD().sync();
-                }
-                savedPath = destination.getAbsolutePath();
-                completed = true;
             } catch (Exception e) {
                 failure = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             } finally {
@@ -353,13 +458,13 @@ public class MainActivity extends Activity {
                 if (bytes != null) Arrays.fill(bytes, (byte) 0);
             }
             final String result = failure;
-            final String path = savedPath;
+            final String savedMessage = message;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 stopProgress();
                 generate.setText("BUAT KEYSTORE   →");
                 if (result == null) {
-                    status.setText("✓  Keystore berhasil disimpan\n" + path);
+                    status.setText("✓  Keystore berhasil dibuat\n" + savedMessage);
                     status.setVisibility(View.VISIBLE);
                     status.setAlpha(0f);
                     status.setTranslationY(dp(8));

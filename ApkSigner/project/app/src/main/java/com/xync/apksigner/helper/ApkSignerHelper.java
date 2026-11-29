@@ -3,7 +3,6 @@ package com.xync.apksigner.helper;
 import com.android.apksig.ApkSigner;
 import com.android.apksig.ApkSigner.SignerConfig;
 import com.android.apksig.SigningCertificateLineage;
-import com.xync.apksigner.DebugApp;
 
 import java.io.File;
 import java.security.PrivateKey;
@@ -44,12 +43,6 @@ public final class ApkSignerHelper {
                     && !parent.mkdirs() && !parent.isDirectory()) {
                 throw new java.io.IOException("Tidak bisa membuat folder output: " + parent);
             }
-            DebugApp.i("=== ApkSignerHelper.sign START ===");
-            DebugApp.i("in  = " + cfg.inputApk.getAbsolutePath());
-            DebugApp.i("out = " + cfg.outputApk.getAbsolutePath());
-            DebugApp.i("schemes V1=" + cfg.v1 + " V2=" + cfg.v2 + " V3=" + cfg.v3
-                    + " V3.1=" + cfg.v31 + " V4=" + cfg.v4);
-
             List<X509Certificate> certChain =
                     (chain != null && !chain.isEmpty())
                             ? chain
@@ -116,12 +109,10 @@ public final class ApkSignerHelper {
             }
 
             long ms = System.currentTimeMillis() - start;
-            DebugApp.i("=== SIGN OK in " + ms + "ms -> " + cfg.outputApk.getAbsolutePath() + " ===");
             return SignResult.ok(cfg.outputApk, idsig, schemes, ms);
 
         } catch (Throwable t) {
             long ms = System.currentTimeMillis() - start;
-            DebugApp.e("SIGN FAILED after " + ms + "ms", t);
             return SignResult.fail(cfg.outputApk, t.getMessage() != null ? t.getMessage() : t.toString(), ms);
         }
     }

@@ -107,7 +107,6 @@ public class MainActivity extends AppCompatActivity {
                 apkName = resolveApkName(uri);
                 tvApkPath.setText(apkName);
                 Motion.reveal(tvApkPath);
-                DebugApp.i("APK picked: " + uri);
             });
 
     private final ActivityResultLauncher<String[]> pickKeystore =
@@ -130,7 +129,6 @@ public class MainActivity extends AppCompatActivity {
                             }
                         });
                     } catch (Throwable t) {
-                        DebugApp.e("Save keystore failed", t);
                         runOnUiThread(() -> {
                             if (!isFinishing() && !isDestroyed()) toast("Gagal simpan: " + t.getMessage());
                         });
@@ -195,8 +193,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
-        DebugApp.i("MainActivity.onCreate");
-
         KeystoreStore.getDir(this);
 
         bindViews();
@@ -488,7 +484,6 @@ public class MainActivity extends AppCompatActivity {
                     showSignatureReport(details);
                 });
             } catch (Exception e) {
-                DebugApp.e("APK verification failed", e);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     isVerifying = false;
@@ -645,6 +640,12 @@ public class MainActivity extends AppCompatActivity {
                 btnShowSavedKeystores, btnSign, cbV1, cbV2, cbV3, cbV31, cbV4}) {
             Motion.pressFeedback(button);
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (btnShowSavedKeystores != null) updateSavedButton();
+        if (savedKeystoreDialog != null && savedKeystoreDialog.isShowing()) populateSavedKeystores();
     }
 
     private void showSavedKeystoresDialog() {
@@ -890,7 +891,6 @@ public class MainActivity extends AppCompatActivity {
         keystoreFile = f;
         tvKeystorePath.setText(f.getName() + "  (" + formatSize(f.length()) + ")");
         Motion.reveal(tvKeystorePath);
-        DebugApp.i("Keystore selected: " + f.getAbsolutePath());
         toast("Keystore dipilih: " + f.getName());
     }
 
@@ -931,7 +931,6 @@ public class MainActivity extends AppCompatActivity {
                 if (column >= 0 && !cursor.isNull(column)) name = cursor.getString(column);
             }
         } catch (RuntimeException e) {
-            DebugApp.w("Nama APK tidak tersedia dari provider: " + e.getMessage());
         }
         if (name == null || name.isEmpty()) name = "input.apk";
         return FileHelper.sanitizeName(name);
@@ -1158,7 +1157,6 @@ public class MainActivity extends AppCompatActivity {
                     if (!isFinishing() && !isDestroyed()) onSignResult(res);
                 });
             } catch (Throwable t) {
-                DebugApp.e("SIGN JOB FAILED", t);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     showFailure(t.getMessage() != null ? t.getMessage() : t.toString());
