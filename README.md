@@ -18,13 +18,13 @@ Semua proses signing dan verifikasi dikerjain langsung di perangkat. Project ini
 
 ## Download
 
-Rilis ApkSigner: **1.1.7** — pembaruan ikon aplikasi.
+Rilis ApkSigner: **1.1.9** — pembaruan ikon dan dukungan impor keystore dari KeyGen.
 
-- **[Download APK 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.7.Release.apk)** — buat langsung dipakai.
-- **[Download project CodeAssist 1.1.7](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-7.caproj)** — buat diimpor dan dioprek.
+- **[Download APK 1.1.9](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.9.Release.apk)** — buat langsung dipakai.
+- **[Download project CodeAssist 1.1.9](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-9.caproj)** — buat diimpor dan dioprek.
 - **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — lihat catatan dan file rilis.
 
-**Minimal Android 11 / API 30.** Source ApkSigner di `ApkSigner/project/` saat ini mencantumkan versi **1.1.7**.
+**Minimal Android 11 / API 30.** Source ApkSigner di `ApkSigner/project/` saat ini mencantumkan versi **1.1.9**.
 
 ## Bisa ngapain aja
 
@@ -39,19 +39,24 @@ Rilis ApkSigner: **1.1.7** — pembaruan ikon aplikasi.
 | Detail sertifikat | Lihat subject, issuer, serial, algoritma, masa berlaku, fingerprint SHA-256/SHA-1, plus riwayat rotasi kalau ada. |
 | Deteksi file V4 | Cari `.idsig`/`.idsign` di folder APK yang bisa diakses, atau pilih manual kalau perlu. |
 | Tampilan | Material 3, animasi centang, dan status bawah yang auto-hilang sekitar 3 detik. |
-| Debug switch | Logging aplikasi bisa dinyalain atau dimatiin lewat `DEBUG_ENABLED`. |
+| Impor dari KeyGen | Terima keystore langsung dari KeyGen yang kompatibel dan ditandatangani dengan key aplikasi yang sama. |
 
 ## Keystore Generator
 
 <img src=".github/assets/keystore-generator.svg" width="88" alt="Logo Xync KeyGen" />
 
-**Xync KeyGen** adalah aplikasi pendamping terpisah buat bikin keystore langsung di Android. Source CodeAssist-nya ada di [`KeystoreGenerator/project/`](KeystoreGenerator/project/), dengan versi **1.0.8 Release** di konfigurasi project.
+**Xync KeyGen** adalah aplikasi pendamping terpisah buat bikin keystore langsung di Android. Source CodeAssist-nya ada di [`KeystoreGenerator/project/`](KeystoreGenerator/project/), dengan versi **1.1.0 Release** di konfigurasi project.
 
-- **[Download Keystore Generator 1.0.8](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.0.8.Release.apk)** — APK siap dipakai.
-- **[Download project CodeAssist KeyGen 1.0.8](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-0-8.caproj.zip)** — arsip buat diimpor.
+- **[Download Keystore Generator 1.1.0](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.1.0.Release.apk)** — APK siap dipakai.
+- **[Download project CodeAssist KeyGen 1.1.0](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-1-0.caproj)** — arsip buat diimpor.
 - **[Lihat rilis KeyGen](https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen)** — detail dan file rilis.
 
-KeyGen menyediakan format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS, dengan pilihan RSA, EC, atau DSA. Hasilnya disimpan di `/storage/emulated/0/Xync KeyGen/` setelah izin akses semua file diberikan. Dukungan format dan algoritma bisa beda antar-tool; ApkSigner di repo ini menerima file `.jks` dan `.p12`, bukan `.bks` atau `.pfx`. Simpan keystore dan password dengan aman, serta hindari opsi legacy atau algoritma lemah buat rilis baru.
+KeyGen menyediakan format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS, dengan pilihan RSA, EC, atau DSA. Saat membuat key:
+
+- Kalau ApkSigner terpasang, pilih **penyimpanan lokal** atau **ApkSigner**. Kalau nggak terpasang, hasilnya langsung disimpan lokal di `/storage/emulated/0/Xync KeyGen/` setelah izin akses semua file diberikan.
+- Pengiriman langsung butuh ApkSigner yang mendukung impor dan kedua aplikasi ditandatangani dengan **key signing aplikasi yang sama**. Ini beda dari key baru yang dibuat di KeyGen.
+- ApkSigner menerima `.jks` dan `.p12`. Kalau pilih `.pfx` buat dikirim, KeyGen mengirimnya sebagai `.p12`; BKS cuma bisa disimpan lokal.
+- Pilihan ApkSigner menyimpan key di folder milik aplikasi ApkSigner, **bukan sekaligus membuat salinan lokal**. Cadangkan keystore dan password dengan aman; menghapus aplikasi bisa menghapus data keystore miliknya. Hindari algoritma lemah atau legacy buat rilis baru.
 
 ## Cara sign APK
 
@@ -123,24 +128,12 @@ Ini **bukan project Gradle standar**: repo saat ini pakai `module.toml` dan ngga
 
 ZIP dari tombol **Code → Download ZIP** bukan otomatis arsip `.caproj`; ekstrak dulu, lalu buka `ApkSigner/project/` atau `KeystoreGenerator/project/` sesuai aplikasi yang mau dioprek.
 
-### Nyalain / matiin debug
-
-Di [`DebugApp.java`](ApkSigner/project/app/src/main/java/com/xync/apksigner/DebugApp.java):
-
-```java
-public static final boolean DEBUG_ENABLED = false;
-```
-
-- `true`: logging debug aplikasi aktif, termasuk file log dan capture logcat proses aplikasi.
-- `false`: fitur logging debug tersebut dimatiin.
-
-Build ulang setelah ngubah nilainya. Source yang diperiksa buat README ini pakai `false`.
-
 ## Kalau ada kendala
 
 | Kendala | Coba ini |
 | --- | --- |
 | Output nggak bisa ditulis | Cek izin akses semua file dan ketersediaan penyimpanan. |
+| Pengiriman KeyGen ke ApkSigner gagal | Update kedua app dan pastikan keduanya ditandatangani pakai key signing aplikasi yang sama. ApkSigner belum mendukung BKS. |
 | Keystore gagal dibuka | Cek file, alias, password keystore, dan password private key. Password store sama key bisa beda. |
 | V4 belum diperiksa | Pastiin `.idsig` yang cocok tersedia, atau pilih manual dari dialog hasil. |
 | APK nggak bisa meng-update aplikasi lama | Pastiin signing identity cocok atau rotasinya memang mendukung jalur update tersebut. |
