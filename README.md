@@ -55,8 +55,8 @@ KeyGen menyediakan format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS, dengan pilihan
 
 - Kalau ApkSigner terpasang, pilih **penyimpanan lokal** atau **ApkSigner**. Kalau nggak terpasang, hasilnya langsung disimpan lokal di `/storage/emulated/0/Xync KeyGen/` setelah izin akses semua file diberikan.
 - Pengiriman langsung butuh ApkSigner yang mendukung impor dan kedua aplikasi ditandatangani dengan **key signing aplikasi yang sama**. Ini beda dari key baru yang dibuat di KeyGen.
-- ApkSigner menerima `.jks` dan `.p12`. Kalau pilih `.pfx` buat dikirim, KeyGen mengirimnya sebagai `.p12`; BKS cuma bisa disimpan lokal.
-- Pilihan ApkSigner menyimpan key di folder milik aplikasi ApkSigner, **bukan sekaligus membuat salinan lokal**. Cadangkan keystore dan password dengan aman; menghapus aplikasi bisa menghapus data keystore miliknya. Hindari algoritma lemah atau legacy buat rilis baru.
+- ApkSigner menerima `.jks` dan `.p12`. Kalau pilih `.pfx` buat dikirim, KeyGen mengirimnya sebagai `.p12`, BKS cuma bisa disimpan ke lokal.
+- Pilihan ApkSigner menyimpan key di folder milik aplikasi ApkSigner, **bukan sekaligus membuat salinan lokal**.
 
 ## Cara sign APK
 
