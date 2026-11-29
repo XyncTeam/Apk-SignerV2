@@ -6,6 +6,14 @@
 
 <p align="center">Sign APK, rotasi key, dan cek signature langsung dari HP.</p>
 
+<p align="center">
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Release"><img src="https://img.shields.io/badge/ApkSigner-1.1.9-6C63E8?style=flat-square" alt="ApkSigner 1.1.9" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.0-2BAA94?style=flat-square" alt="KeyGen 1.1.0" /></a>
+  <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 11 atau lebih baru" /></a>
+  <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" alt="Built with CodeAssist" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-DB8B45?style=flat-square" alt="License Apache 2.0" /></a>
+</p>
+
 <p align="center"><strong>Bahasa Indonesia</strong> · <a href="README.en.md">English</a></p>
 
 ---
