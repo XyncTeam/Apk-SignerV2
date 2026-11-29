@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Release"><img src="https://img.shields.io/badge/ApkSigner-1.1.9-6C63E8?style=flat-square" alt="ApkSigner 1.1.9" /></a>
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.0-2BAA94?style=flat-square" alt="KeyGen 1.1.0" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" alt="KeyGen 1.1.1" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 11 or newer" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" alt="Built with CodeAssist" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-DB8B45?style=flat-square" alt="License Apache 2.0" /></a>
@@ -53,10 +53,10 @@ ApkSigner release: **1.1.9** — updated app icon and support for importing keys
 
 <img src=".github/assets/keystore-generator.svg" width="88" alt="Xync KeyGen logo" />
 
-**Xync KeyGen** is a separate companion app for creating keystores on Android. Its CodeAssist source is in [`KeystoreGenerator/project/`](KeystoreGenerator/project/), with version **1.1.0 Release** listed in the project configuration.
+**Xync KeyGen** is a separate companion app for creating keystores on Android. Its CodeAssist source is in [`KeystoreGenerator/project/`](KeystoreGenerator/project/), with version **1.1.1 Release** listed in the project configuration.
 
-- **[Download Keystore Generator 1.1.0](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.1.0.Release.apk)** — ready-to-use APK.
-- **[Download the CodeAssist KeyGen project 1.1.0](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-1-0.caproj)** — archive ready to import.
+- **[Download Keystore Generator 1.1.1](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.1.1.Release.apk)** — ready-to-use APK.
+- **[Download the CodeAssist KeyGen project 1.1.1](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-1-1.caproj)** — archive ready to import.
 - **[View the KeyGen release](https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen)** — release details and files.
 
 KeyGen offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats with RSA, EC, or DSA. When creating a key:
