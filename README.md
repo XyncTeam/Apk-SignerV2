@@ -26,7 +26,7 @@ Semua proses signing dan verifikasi dikerjain langsung di perangkat. Project ini
 
 ## Download
 
-Rilis ApkSigner sekarang: **1.2.3 Beta** — udah ada proteksi **anti-resign** buat APK hasil signing, plus switch khusus dan animasi X ↔ ✔ di ikon perisainya.
+Rilis ApkSigner sekarang: **1.2.3 Beta** — udah ada proteksi **anti-resign** buat APK hasil signing.
 
 > Ini rilis **Beta**, bukan versi stabil. Fitur proteksinya masih dikembangin dan belum tentu cocok buat semua APK.
 
@@ -49,7 +49,7 @@ Rilis ApkSigner sekarang: **1.2.3 Beta** — udah ada proteksi **anti-resign** b
 | Detail sertifikat | Lihat subject, issuer, serial, algoritma, masa berlaku, fingerprint SHA-256/SHA-1, plus riwayat rotasi kalau ada. |
 | Deteksi file V4 | Cari `.idsig`/`.idsign` di folder APK yang bisa diakses, atau pilih manual kalau perlu. |
 | Anti-resign · Beta | Pasang pemeriksaan sertifikat di APK output. Resign biasa pakai sertifikat berbeda bakal ditolak saat startup selama guard-nya nggak diubah. |
-| Tampilan | Material 3, switch proteksi khusus, animasi X ↔ ✔ di ikon perisai, dan status bawah yang auto-hilang sekitar 3 detik. |
+| Tampilan | Material 3 dan status bawah yang auto-hilang sekitar 3 detik. |
 | Impor dari KeyGen | Terima keystore langsung dari KeyGen yang kompatibel dan ditandatangani dengan key aplikasi yang sama. |
 
 ## Keystore Generator
@@ -99,7 +99,7 @@ Mau APK hasil signing nggak bisa dibuka setelah di-resign pakai sertifikat lain?
 
 1. Pilih **APK asli yang belum diproteksi Xync Anti-Resign**.
 2. Pilih keystore, isi alias/password, terus atur skema signing.
-3. Nyalain switch **Anti-resign**. Ikon perisainya berubah dari X ke ✔.
+3. Aktifin **Anti-resign**.
 4. Baca dialognya, lalu pilih **Mengerti** buat lanjut. Kalau pilih **Batal** atau nutup dialog tanpa setuju, switch balik OFF.
 5. Sign APK seperti biasa, lalu instal dan uji hasilnya dulu sebelum dibagiin.
 

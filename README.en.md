@@ -26,7 +26,7 @@ All signing and verification happens on your device. The project is built with *
 
 ## Downloads
 
-Current ApkSigner release: **1.2.3 Beta** — adds **anti-resign protection** for signed APKs, a dedicated protection switch, and an animated X ↔ ✔ shield icon.
+Current ApkSigner release: **1.2.3 Beta** — adds **anti-resign protection** for signed APKs.
 
 > This is a **Beta release**, not a stable version. Protection is still being developed and may not work with every APK.
 
@@ -49,7 +49,7 @@ Current ApkSigner release: **1.2.3 Beta** — adds **anti-resign protection** fo
 | Certificate details | View subjects, issuers, serial numbers, algorithms, validity dates, SHA-256/SHA-1 fingerprints, and available rotation history. |
 | V4 file discovery | Look for `.idsig`/`.idsign` files in the APK's folder when it is accessible, or select one manually if needed. |
 | Anti-resign · Beta | Add a certificate check to the output APK. A normal re-sign with a different certificate is rejected at startup as long as the guard remains unchanged. |
-| Interface | Material 3, a dedicated protection switch, an animated X ↔ ✔ shield icon, and a bottom status area that disappears after about three seconds. |
+| Interface | Material 3 and a bottom status area that disappears after about three seconds. |
 | Import from KeyGen | Receive keystores directly from a compatible KeyGen app signed with the same app signing key. |
 
 ## Keystore Generator
@@ -99,7 +99,7 @@ Want the signed APK to refuse to launch after being re-signed with a different c
 
 1. Select the **original APK without Xync Anti-Resign protection**.
 2. Choose your keystore, enter its alias/password, and select the signing schemes.
-3. Enable the **Anti-resign** switch. The shield icon changes from X to ✔.
+3. Enable **Anti-resign**.
 4. Read the dialog and tap **Mengerti** to continue. Tapping **Batal** or dismissing the dialog without accepting turns the switch back OFF.
 5. Sign as usual, then install and test the result before sharing it.
 
