@@ -21,6 +21,7 @@ final class GuardManifest {
     private int androidUri = -1;
     private int applicationEnd = -1;
     private String packageName;
+    private int guardCount;
     private String appProcess;
     private final List<String> processes = new ArrayList<>();
 
@@ -129,7 +130,8 @@ final class GuardManifest {
                     if ("true".equals(attribute(c, ANDROID, "isolatedProcess"))) fail("Anti-resign Beta belum mendukung isolated process.");
                     if ("provider".equals(tag)
                             && AntiResignHelper.PROVIDER.equals(attribute(c, ANDROID, "name"))) {
-                        fail("APK sudah punya Xync Anti-Resign. Gunakan APK asli untuk memasang proteksi baru.");
+                        guardCount++;
+                        if (guardCount > 1) fail("Provider guard ganda tidak didukung.");
                     }
                 }
                 depth++;
@@ -179,7 +181,11 @@ final class GuardManifest {
         return null;
     }
 
+    boolean hasGuard() { return guardCount == 1; }
+    String packageName() { return packageName; }
+
     byte[] protect() throws IOException {
+        if (hasGuard()) return input.clone();
         int tag = add("provider");
         int name = add("name"), exported = add("exported"), authorities = add("authorities");
         int initOrder = add("initOrder"), directBoot = add("directBootAware");

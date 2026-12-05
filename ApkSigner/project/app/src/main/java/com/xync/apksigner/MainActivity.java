@@ -88,6 +88,13 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnPickRotationKeystore, btnSavedRotationKeystore;
     private EditText etRotationAlias, etRotationPassword, etRotationKeyPassword, etOldKeyPassword;
     private boolean choosingRotationKeystore;
+    private boolean choosingProtectionOwner;
+    private File protectionOwnerFile;
+    private CheckBox cbUpdateProtection;
+    private LinearLayout protectionUpdatePanel, protectionOwnerInputs;
+    private TextView tvProtectionOwner;
+    private MaterialButton btnPickProtectionOwner, btnSavedProtectionOwner;
+    private EditText etProtectionOwnerAlias, etProtectionOwnerPassword, etProtectionOwnerKeyPassword;
     private MaterialButton btnVerifyApk;
     private boolean isVerifying;
     private Uri lastVerifyUri;
@@ -107,6 +114,15 @@ public class MainActivity extends AppCompatActivity {
     private int resultPresentation;
     private final Handler resultDismissHandler = new Handler(Looper.getMainLooper());
     private Runnable hideResultTask;
+
+    private ScrollView keyboardScroll;
+    private int keyboardPaddingLeft, keyboardPaddingTop, keyboardPaddingRight, keyboardPaddingBottom;
+    private boolean keyboardOriginalClip, uiEffectsDestroyed;
+    private WindowInsetsCompat keyboardInsets;
+    private ViewTreeObserver.OnGlobalFocusChangeListener keyboardFocusListener;
+    private ViewTreeObserver.OnGlobalLayoutListener keyboardLayoutListener;
+    private final java.util.IdentityHashMap<View, Boolean> menuFadeTargets = new java.util.IdentityHashMap<>();
+    private final Runnable revealFocusedInputTask = this::revealFocusedInput;
 
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
 
@@ -167,6 +183,25 @@ public class MainActivity extends AppCompatActivity {
                 });
             });
 
+    private final ActivityResultLauncher<String[]> pickProtectionOwner =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null || isSigning || isFinishing() || isDestroyed()) return;
+                bg.execute(() -> {
+                    try {
+                        File saved = KeystoreStore.save(this, uri, uri.getLastPathSegment());
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            selectProtectionOwner(saved);
+                            updateSavedButton();
+                        });
+                    } catch (Exception error) {
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) toast("Gagal impor key pemilik: " + error.getMessage());
+                        });
+                    }
+                });
+            });
+
     private final ActivityResultLauncher<String[]> pickVerifyApk =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri == null || isSigning || isFinishing() || isDestroyed()) return;
@@ -202,6 +237,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setSoftInputMode((getWindow().getAttributes().softInputMode
+                & ~android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         setContentView(R.layout.activity_main);
         KeystoreStore.getDir(this);
 
@@ -215,11 +253,16 @@ public class MainActivity extends AppCompatActivity {
         configureResultPanel();
         configureVerificationButton();
         configureAntiResign(savedInstanceState);
+        configureProtectionOwnerInputs(savedInstanceState);
+        configureKeyboardVisibility();
         ViewCompat.setOnApplyWindowInsetsListener(container, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             int base = (int) dp(16);
             v.setPadding(bars.left + base, bars.top + base, bars.right + base, bars.bottom + base);
+            keyboardInsets = insets;
+            updateKeyboardViewport();
+            scheduleFocusedInput(100);
             return insets;
         });
         ViewCompat.requestApplyInsets(container);
@@ -236,6 +279,203 @@ public class MainActivity extends AppCompatActivity {
         if (!storagePermissionInFlight && !Environment.isExternalStorageManager()) {
             openStorageSettings(false);
         }
+    }
+
+    private void configureKeyboardVisibility() {
+        ViewParent parent = container.getParent();
+        while (parent instanceof View) {
+            if (parent instanceof ScrollView) {
+                keyboardScroll = (ScrollView) parent;
+                break;
+            }
+            parent = parent.getParent();
+        }
+        if (keyboardScroll == null) return;
+        keyboardPaddingLeft = keyboardScroll.getPaddingLeft();
+        keyboardPaddingTop = keyboardScroll.getPaddingTop();
+        keyboardPaddingRight = keyboardScroll.getPaddingRight();
+        keyboardPaddingBottom = keyboardScroll.getPaddingBottom();
+        keyboardOriginalClip = keyboardScroll.getClipToPadding();
+        keyboardFocusListener = (oldFocus, newFocus) -> {
+            if (newFocus instanceof EditText && isInsideView(newFocus, container)) scheduleFocusedInput(100);
+        };
+        keyboardLayoutListener = () -> {
+            if (updateKeyboardViewport()) scheduleFocusedInput(50);
+        };
+        keyboardScroll.getViewTreeObserver().addOnGlobalFocusChangeListener(keyboardFocusListener);
+        keyboardScroll.getViewTreeObserver().addOnGlobalLayoutListener(keyboardLayoutListener);
+        ViewCompat.setWindowInsetsAnimationCallback(keyboardScroll,
+                new androidx.core.view.WindowInsetsAnimationCompat.Callback(
+                        androidx.core.view.WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                    @Override
+                    public WindowInsetsCompat onProgress(WindowInsetsCompat insets,
+                            java.util.List<androidx.core.view.WindowInsetsAnimationCompat> animations) {
+                        return insets;
+                    }
+
+                    @Override
+                    public void onEnd(androidx.core.view.WindowInsetsAnimationCompat animation) {
+                        if (uiEffectsDestroyed) return;
+                        WindowInsetsCompat current = ViewCompat.getRootWindowInsets(keyboardScroll);
+                        if (current != null) keyboardInsets = current;
+                        updateKeyboardViewport();
+                        scheduleFocusedInput(0);
+                    }
+                });
+    }
+
+    private boolean updateKeyboardViewport() {
+        if (keyboardScroll == null || uiEffectsDestroyed || keyboardScroll.getHeight() <= 0) return false;
+        int ime = keyboardInsets == null ? 0 : keyboardInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+        android.graphics.Rect windowBounds = getWindowManager().getCurrentWindowMetrics().getBounds();
+        android.graphics.Rect visible = new android.graphics.Rect();
+        keyboardScroll.getWindowVisibleDisplayFrame(visible);
+        int keyboardTop = windowBounds.bottom;
+        boolean imeVisible = ime > 0;
+        if (imeVisible) keyboardTop = windowBounds.bottom - ime;
+        if (visible.height() > 0 && windowBounds.bottom - visible.bottom > dp(120)) {
+            keyboardTop = Math.min(keyboardTop, visible.bottom);
+            imeVisible = true;
+        }
+        int[] position = new int[2];
+        keyboardScroll.getLocationOnScreen(position);
+        int overlap = imeVisible
+                ? Math.max(0, position[1] + keyboardScroll.getHeight() - keyboardTop) : 0;
+        int bottom = keyboardPaddingBottom + overlap;
+        boolean changed = keyboardScroll.getPaddingBottom() != bottom;
+        if (changed) {
+            keyboardScroll.setPadding(keyboardPaddingLeft, keyboardPaddingTop, keyboardPaddingRight, bottom);
+        }
+        boolean clip = imeVisible || keyboardOriginalClip;
+        if (keyboardScroll.getClipToPadding() != clip) keyboardScroll.setClipToPadding(clip);
+        return changed;
+    }
+
+    private void scheduleFocusedInput(long delay) {
+        if (keyboardScroll == null || uiEffectsDestroyed) return;
+        keyboardScroll.removeCallbacks(revealFocusedInputTask);
+        keyboardScroll.postDelayed(revealFocusedInputTask, delay);
+    }
+
+    private void revealFocusedInput() {
+        if (keyboardScroll == null || uiEffectsDestroyed || isFinishing() || isDestroyed()) return;
+        View focus = getCurrentFocus();
+        if (!(focus instanceof EditText) || !focus.isShown() || !isInsideView(focus, container)) return;
+        int[] scrollPosition = new int[2];
+        int[] fieldPosition = new int[2];
+        keyboardScroll.getLocationOnScreen(scrollPosition);
+        focus.getLocationOnScreen(fieldPosition);
+        android.graphics.Rect visible = new android.graphics.Rect();
+        keyboardScroll.getWindowVisibleDisplayFrame(visible);
+        int margin = (int) dp(16);
+        int top = scrollPosition[1] + keyboardScroll.getPaddingTop() + margin;
+        int bottom = scrollPosition[1] + keyboardScroll.getHeight() - keyboardScroll.getPaddingBottom() - margin;
+        if (visible.height() > 0) {
+            top = Math.max(top, visible.top + margin);
+            bottom = Math.min(bottom, visible.bottom - margin);
+        }
+        if (bottom <= top) return;
+        int fieldTop = fieldPosition[1];
+        int fieldBottom = fieldTop + focus.getHeight();
+        if (fieldBottom - fieldTop > bottom - top) {
+            EditText input = (EditText) focus;
+            Layout layout = input.getLayout();
+            if (layout != null) {
+                int selection = Math.max(0, Math.min(input.length(), input.getSelectionEnd()));
+                int line = layout.getLineForOffset(selection);
+                fieldTop = fieldPosition[1] + input.getTotalPaddingTop()
+                        + layout.getLineTop(line) - input.getScrollY();
+                fieldBottom = fieldPosition[1] + input.getTotalPaddingTop()
+                        + layout.getLineBottom(line) - input.getScrollY();
+            }
+        }
+        int delta = fieldBottom > bottom ? fieldBottom - bottom : fieldTop < top ? fieldTop - top : 0;
+        if (delta != 0) keyboardScroll.smoothScrollBy(0, delta);
+    }
+
+    private static boolean isInsideView(View child, View ancestor) {
+        View current = child;
+        while (current != null) {
+            if (current == ancestor) return true;
+            ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return false;
+    }
+
+    private void fadeMenuVisibility(View view, boolean visible) {
+        menuFadeTargets.put(view, visible);
+        view.animate().withEndAction(null);
+        view.animate().cancel();
+        if (!visible) {
+            View focus = getCurrentFocus();
+            if (focus != null && isInsideView(focus, view)) {
+                android.view.inputmethod.InputMethodManager keyboard =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (keyboard != null) keyboard.hideSoftInputFromWindow(focus.getWindowToken(), 0);
+                focus.clearFocus();
+            }
+        }
+        if (!Motion.enabled() || (!ViewCompat.isLaidOut(view) && !visible) || uiEffectsDestroyed) {
+            view.setAlpha(1f);
+            view.setVisibility(visible ? View.VISIBLE : View.GONE);
+            scheduleFocusedInput(80);
+            return;
+        }
+        if (visible && view.getVisibility() != View.VISIBLE) {
+            view.setAlpha(0f);
+            view.setVisibility(View.VISIBLE);
+        }
+        if (!visible && view.getVisibility() != View.VISIBLE) {
+            view.setAlpha(1f);
+            view.setVisibility(View.GONE);
+            return;
+        }
+        view.animate().alpha(visible ? 1f : 0f).setStartDelay(0)
+                .setDuration(visible ? 220 : 160).setInterpolator(Motion.STANDARD)
+                .withEndAction(() -> {
+                    if (uiEffectsDestroyed || !Boolean.valueOf(visible).equals(menuFadeTargets.get(view))) return;
+                    view.setVisibility(visible ? View.VISIBLE : View.GONE);
+                    view.setAlpha(1f);
+                    scheduleFocusedInput(80);
+                }).start();
+    }
+
+    private void fadeMenuContent(View view, long duration) {
+        if (view == null || uiEffectsDestroyed) return;
+        view.animate().withEndAction(null);
+        view.animate().cancel();
+        if (!Motion.enabled()) {
+            view.setAlpha(1f);
+            return;
+        }
+        view.setAlpha(0f);
+        view.animate().alpha(1f).setStartDelay(0).setDuration(duration)
+                .setInterpolator(Motion.STANDARD).start();
+    }
+
+    private void showDialogWithFade(AlertDialog dialog) {
+        if (uiEffectsDestroyed || isFinishing() || isDestroyed()) return;
+        if (dialog.getWindow() != null) dialog.getWindow().setWindowAnimations(0);
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            fadeMenuContent(dialog.getWindow().getDecorView(), 220);
+        }
+    }
+
+    private void disposeKeyboardVisibility() {
+        uiEffectsDestroyed = true;
+        if (keyboardScroll == null) return;
+        keyboardScroll.removeCallbacks(revealFocusedInputTask);
+        ViewTreeObserver observer = keyboardScroll.getViewTreeObserver();
+        if (observer.isAlive()) {
+            if (keyboardFocusListener != null) observer.removeOnGlobalFocusChangeListener(keyboardFocusListener);
+            if (keyboardLayoutListener != null) observer.removeOnGlobalLayoutListener(keyboardLayoutListener);
+        }
+        ViewCompat.setWindowInsetsAnimationCallback(keyboardScroll, null);
+        if (container != null) ViewCompat.setOnApplyWindowInsetsListener(container, null);
+        keyboardFocusListener = null;
+        keyboardLayoutListener = null;
     }
 
     private void configureResultPanel() {
@@ -494,6 +734,7 @@ public class MainActivity extends AppCompatActivity {
         applyProtectionAppearance(antiResignNoticeAccepted ? 1f : 0f);
         cbAntiResign.setOnCheckedChangeListener((button, checked) -> {
             animateProtection(checked);
+            if (protectionUpdatePanel != null) fadeMenuVisibility(protectionUpdatePanel, checked);
             if (checked) {
                 antiResignNoticeAccepted = false;
                 showProtectionNotice();
@@ -513,6 +754,78 @@ public class MainActivity extends AppCompatActivity {
         container.addView(panel, index < 0 ? container.getChildCount() : index, params);
     }
 
+    private void configureProtectionOwnerInputs(Bundle state) {
+        protectionUpdatePanel = new LinearLayout(this);
+        protectionUpdatePanel.setOrientation(LinearLayout.VERTICAL);
+        protectionUpdatePanel.setPadding((int) dp(12), 0, (int) dp(12), (int) dp(12));
+        cbUpdateProtection = new com.google.android.material.checkbox.MaterialCheckBox(this);
+        cbUpdateProtection.setText("Perbarui key proteksi APK ini");
+        cbUpdateProtection.setTextColor(0xFFFFFFFF);
+        cbUpdateProtection.setChecked(state != null && state.getBoolean("updateProtection", false));
+        protectionUpdatePanel.addView(cbUpdateProtection);
+        protectionOwnerInputs = new LinearLayout(this);
+        protectionOwnerInputs.setOrientation(LinearLayout.VERTICAL);
+        TextView hint = new TextView(this);
+        hint.setText("KEY PEMILIK: keystore yang nyocokin sama pin proteksi terbaru. "
+                + "Buat APK yang udah dirotasi, pake key paling akhir (Android 13 ke atas). "
+                + "Ini cuma buat bukti kepemilikan doang."
+                + "\nKEY HASIL: pake keystore utama di atas buat signing biasa, bre. "
+                + "Buat V3.1, pake keystore utama sebagai key lama dan bagian rotasi sebagai key baru. "
+                + "Jangan ketuker."
+                + "\nGanti key biasa tuh bukan jaminan update instalasi lama lo bisa jalan.");
+        hint.setTextSize(12);
+        hint.setTextColor(0xFFAAB2BD);
+        protectionOwnerInputs.addView(hint);
+        btnPickProtectionOwner = new MaterialButton(this);
+        btnPickProtectionOwner.setText("Pilih keystore PEMILIK (.jks / .p12)");
+        btnPickProtectionOwner.setAllCaps(false);
+        protectionOwnerInputs.addView(btnPickProtectionOwner);
+        btnSavedProtectionOwner = new MaterialButton(this);
+        btnSavedProtectionOwner.setText("Pilih key pemilik dari daftar tersimpan");
+        btnSavedProtectionOwner.setAllCaps(false);
+        protectionOwnerInputs.addView(btnSavedProtectionOwner);
+        tvProtectionOwner = new TextView(this);
+        tvProtectionOwner.setText("Key pemilik: belum dipilih");
+        tvProtectionOwner.setTextColor(0xFFAAB2BD);
+        tvProtectionOwner.setTextSize(12);
+        protectionOwnerInputs.addView(tvProtectionOwner);
+        etProtectionOwnerAlias = rotationField("Alias key PEMILIK", false);
+        etProtectionOwnerPassword = rotationField("Password keystore PEMILIK", true);
+        etProtectionOwnerKeyPassword = rotationField("Password private key PEMILIK (opsional)", true);
+        protectionOwnerInputs.addView(etProtectionOwnerAlias);
+        protectionOwnerInputs.addView(etProtectionOwnerPassword);
+        protectionOwnerInputs.addView(etProtectionOwnerKeyPassword);
+        protectionUpdatePanel.addView(protectionOwnerInputs);
+        protectionOwnerInputs.setVisibility(cbUpdateProtection.isChecked() ? View.VISIBLE : View.GONE);
+        protectionUpdatePanel.setVisibility(cbAntiResign.isChecked() ? View.VISIBLE : View.GONE);
+        cbUpdateProtection.setOnCheckedChangeListener((button, checked) ->
+                fadeMenuVisibility(protectionOwnerInputs, checked));
+        btnPickProtectionOwner.setOnClickListener(v -> {
+            if (!isSigning) pickProtectionOwner.launch(new String[]{"*/*"});
+        });
+        btnSavedProtectionOwner.setOnClickListener(v -> showSavedKeystoresDialog(false, true));
+        Motion.pressFeedback(btnPickProtectionOwner);
+        Motion.pressFeedback(btnSavedProtectionOwner);
+        int index = container.indexOfChild(btnSign);
+        container.addView(protectionUpdatePanel, index < 0 ? container.getChildCount() : index,
+                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (state != null) {
+            etProtectionOwnerAlias.setText(state.getString("protectionOwnerAlias", ""));
+            String name = state.getString("protectionOwnerName");
+            if (name != null && name.equals(new File(name).getName()) && !name.equals(".") && !name.equals("..")) {
+                File file = new File(KeystoreStore.getDir(this), name);
+                if (file.isFile()) selectProtectionOwner(file);
+            }
+        }
+    }
+
+    private void selectProtectionOwner(File file) {
+        protectionOwnerFile = file;
+        tvProtectionOwner.setText("Key pemilik: " + file.getName() + " (" + formatSize(file.length()) + ")");
+        Motion.reveal(tvProtectionOwner);
+    }
+
     private void showProtectionNotice() {
         if (isFinishing() || isDestroyed()
                 || (antiResignDialog != null && antiResignDialog.isShowing())) return;
@@ -526,7 +839,7 @@ public class MainActivity extends AppCompatActivity {
             antiResignDialog = null;
             if (!antiResignNoticeAccepted && cbAntiResign.isChecked()) cbAntiResign.setChecked(false);
         });
-        antiResignDialog.show();
+        showDialogWithFade(antiResignDialog);
     }
 
     private void animateProtection(boolean enabled) {
@@ -777,7 +1090,7 @@ public class MainActivity extends AppCompatActivity {
                         (int) (getResources().getDisplayMetrics().heightPixels * 0.85f));
             }
         });
-        reportDialog.show();
+        showDialogWithFade(reportDialog);
     }
 
     private EditText rotationField(String hint, boolean password) {
@@ -847,7 +1160,7 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         rotationInputs.setVisibility(cbV31.isChecked() ? View.VISIBLE : View.GONE);
         cbV31.setOnCheckedChangeListener((button, checked) -> {
-            rotationInputs.setVisibility(checked ? View.VISIBLE : View.GONE);
+            fadeMenuVisibility(rotationInputs, checked);
             btnPickKeystore.setText(checked ? "Pilih keystore LAMA (.jks / .p12)"
                     : "Pilih dari File (.jks / .p12)");
             if (checked) cbV3.setChecked(true);
@@ -890,9 +1203,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showSavedKeystoresDialog(boolean forRotation) {
+        showSavedKeystoresDialog(forRotation, false);
+    }
+
+    private void showSavedKeystoresDialog(boolean forRotation, boolean forOwner) {
         if (isSigning || isFinishing() || isDestroyed()) return;
         if (savedKeystoreDialog != null && savedKeystoreDialog.isShowing()) return;
         choosingRotationKeystore = forRotation;
+        choosingProtectionOwner = forOwner;
         keystorePage = 0;
 
         LinearLayout content = new LinearLayout(this);
@@ -973,7 +1291,7 @@ public class MainActivity extends AppCompatActivity {
             dialogNextButton = null;
         });
         populateSavedKeystores();
-        savedKeystoreDialog.show();
+        showDialogWithFade(savedKeystoreDialog);
     }
 
     private static int keystorePageCount(int total) {
@@ -990,7 +1308,7 @@ public class MainActivity extends AppCompatActivity {
         int start = keystorePage * KEYSTORE_PAGE_SIZE;
         int end = Math.min(start + KEYSTORE_PAGE_SIZE, total);
         dialogKeystoreList.removeAllViews();
-        savedKeystoreDialog.setTitle((choosingRotationKeystore ? "Pilih Key BARU (" : "Keystore Tersimpan (")
+        savedKeystoreDialog.setTitle((choosingProtectionOwner ? "Pilih Key PEMILIK (" : choosingRotationKeystore ? "Pilih Key BARU (" : "Keystore Tersimpan (")
                 + total + ")");
 
         if (total == 0) {
@@ -1012,6 +1330,7 @@ public class MainActivity extends AppCompatActivity {
         dialogPageLabel.setText((keystorePage + 1) + " / " + pages + "\n"
                 + (total == 0 ? 0 : start + 1) + "–" + end + " dari " + total);
         dialogKeystoreScroll.scrollTo(0, 0);
+        fadeMenuContent(dialogKeystoreList, 160);
         updateSavedButton();
     }
 
@@ -1024,7 +1343,8 @@ public class MainActivity extends AppCompatActivity {
         row.setMinimumHeight((int) dp(64));
 
         GradientDrawable bg = new GradientDrawable();
-        File selected = choosingRotationKeystore ? rotationKeystoreFile : keystoreFile;
+        File selected = choosingProtectionOwner ? protectionOwnerFile
+                : choosingRotationKeystore ? rotationKeystoreFile : keystoreFile;
         bg.setColor(selected != null && selected.equals(f) ? 0xFF2A3340 : 0xFF232934);
         bg.setCornerRadius(dp(8));
         row.setBackground(bg);
@@ -1085,7 +1405,8 @@ public class MainActivity extends AppCompatActivity {
                 populateSavedKeystores();
                 return;
             }
-            if (choosingRotationKeystore) selectRotationKeystore(f);
+            if (choosingProtectionOwner) selectProtectionOwner(f);
+            else if (choosingRotationKeystore) selectRotationKeystore(f);
             else selectKeystore(f);
             if (savedKeystoreDialog != null) savedKeystoreDialog.dismiss();
         });
@@ -1108,6 +1429,10 @@ public class MainActivity extends AppCompatActivity {
                         keystoreFile = null;
                         tvKeystorePath.setText("(belum dipilih)");
                     }
+                    if (protectionOwnerFile != null && protectionOwnerFile.equals(f)) {
+                        protectionOwnerFile = null;
+                        tvProtectionOwner.setText("Key pemilik: belum dipilih");
+                    }
                     if (rotationKeystoreFile != null && rotationKeystoreFile.equals(f)) {
                         rotationKeystoreFile = null;
                         tvRotationKeystore.setText("Key baru: belum dipilih");
@@ -1118,7 +1443,7 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton("Batal", null)
                 .create();
             deleteKeystoreDialog.setOnDismissListener(dialog -> deleteKeystoreDialog = null);
-            deleteKeystoreDialog.show();
+            showDialogWithFade(deleteKeystoreDialog);
         });
 
         return row;
@@ -1143,7 +1468,8 @@ public class MainActivity extends AppCompatActivity {
                 cbV1, cbV2, cbV3, cbV31, cbV4, cbAntiResign,
                 btnPickRotationKeystore, btnSavedRotationKeystore,
                 etRotationAlias, etRotationPassword, etRotationKeyPassword, etOldKeyPassword,
-                btnVerifyApk}) {
+                btnVerifyApk, cbUpdateProtection, btnPickProtectionOwner, btnSavedProtectionOwner,
+                etProtectionOwnerAlias, etProtectionOwnerPassword, etProtectionOwnerKeyPassword}) {
             control.setEnabled(!signing);
         }
         btnSign.setText(signing ? (isVerifying ? "MEMERIKSA SIGNATURE…"
@@ -1176,14 +1502,15 @@ public class MainActivity extends AppCompatActivity {
     private boolean ensureStorageAccess() {
         if (Environment.isExternalStorageManager()) return true;
         if (storagePermissionInFlight) return false;
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog permissionDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Izin penyimpanan hasil APK")
                 .setMessage("Untuk menyimpan APK ke penyimpanan internal/" + OUTPUT_FOLDER
                         + ", aktifkan Izinkan akses untuk mengelola semua file di halaman berikutnya."
                         + "\n\nSetelah aktif, kembali ke aplikasi untuk melanjutkan signing.")
                 .setPositiveButton("Buka pengaturan", (dialog, which) -> openStorageSettings())
                 .setNegativeButton("Batal", null)
-                .show();
+                .create();
+        showDialogWithFade(permissionDialog);
         return false;
     }
 
@@ -1291,6 +1618,9 @@ public class MainActivity extends AppCompatActivity {
         state.putBoolean("pendingStorageSign", pendingSignAfterPermission);
         state.putBoolean("storageSettingsOpen", storagePermissionInFlight);
         state.putBoolean("antiResignEnabled", cbAntiResign.isChecked() && antiResignNoticeAccepted);
+        state.putBoolean("updateProtection", cbUpdateProtection.isChecked());
+        state.putString("protectionOwnerAlias", etProtectionOwnerAlias.getText().toString());
+        if (protectionOwnerFile != null) state.putString("protectionOwnerName", protectionOwnerFile.getName());
         super.onSaveInstanceState(state);
     }
 
@@ -1331,6 +1661,16 @@ public class MainActivity extends AppCompatActivity {
             validationError(cbV2, "V4 membutuhkan V2 atau V3");
             return;
         }
+        final boolean updateProtection = cbAntiResign.isChecked() && cbUpdateProtection.isChecked();
+        if (updateProtection && (protectionOwnerFile == null || !protectionOwnerFile.isFile())) {
+            validationError(btnPickProtectionOwner, "Pilih keystore PEMILIK untuk membuktikan kepemilikan APK");
+            return;
+        }
+        if (updateProtection && (etProtectionOwnerAlias.getText().toString().trim().isEmpty()
+                || etProtectionOwnerPassword.getText().toString().isEmpty())) {
+            validationError(etProtectionOwnerAlias, "Isi alias dan password keystore PEMILIK");
+            return;
+        }
         if (cbAntiResign.isChecked() && !antiResignNoticeAccepted) {
             showProtectionNotice();
             return;
@@ -1367,6 +1707,10 @@ public class MainActivity extends AppCompatActivity {
         final String newPassword = etRotationPassword.getText().toString();
         final String newKeyPassword = etRotationKeyPassword.getText().toString();
         final String oldKeyPassword = etOldKeyPassword.getText().toString();
+        final File ownerFile = protectionOwnerFile;
+        final String ownerAlias = etProtectionOwnerAlias.getText().toString().trim();
+        final String ownerPassword = etProtectionOwnerPassword.getText().toString();
+        final String ownerKeyPassword = etProtectionOwnerKeyPassword.getText().toString();
 
         bg.execute(() -> {
             File inApk = null;
@@ -1382,12 +1726,19 @@ public class MainActivity extends AppCompatActivity {
                             newKeyPassword.isEmpty() ? newPassword : newKeyPassword);
                 }
 
+                KeystoreHelper.Loaded owner = null;
+                if (updateProtection) {
+                    owner = KeystoreHelper.load(ownerFile, ownerAlias, ownerPassword,
+                            ownerKeyPassword.isEmpty() ? ownerPassword : ownerKeyPassword);
+                }
+
                 outputApk = createOutputApk(inputName, v4);
 
                 SigningConfig cfg = new SigningConfig.Builder()
                         .input(inApk)
                         .output(outputApk)
                         .rotationSigner(next)
+                        .protectionOwner(owner)
                         .antiResign(antiResign ? loadGuardTemplate() : null)
                         .v1(v1).v2(v2).v3(v3).v31(v31).v4(v4)
                         .build();
@@ -1448,6 +1799,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        disposeKeyboardVisibility();
+        menuFadeTargets.clear();
         resultPresentation++;
         cancelResultDismiss();
         if (antiResignDialog != null) antiResignDialog.dismiss();

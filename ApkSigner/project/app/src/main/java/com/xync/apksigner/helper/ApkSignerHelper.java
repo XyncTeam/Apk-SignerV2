@@ -39,6 +39,9 @@ public final class ApkSignerHelper {
         }
 
         try {
+            if (cfg.protectionOwner != null && cfg.guardDexTemplate == null) {
+                throw new IllegalArgumentException("Perbarui key proteksi membutuhkan Anti-resign aktif.");
+            }
             File parent = cfg.outputApk.getParentFile();
             if (parent != null && !parent.isDirectory()
                     && !parent.mkdirs() && !parent.isDirectory()) {
@@ -66,7 +69,24 @@ public final class ApkSignerHelper {
                 SigningCertificateLineage.SignerConfig newConfig =
                         new SigningCertificateLineage.SignerConfig.Builder(
                                 next.privateKey, next.certificate).build();
-                if (cfg.lineageFile != null && cfg.lineageFile.isFile()) {
+                SigningCertificateLineage previous = null;
+                if (cfg.protectionOwner != null) {
+                    try { previous = SigningCertificateLineage.readFromApkFile(cfg.inputApk); }
+                    catch (IllegalArgumentException absent) {
+                        previous = null;
+                    }
+                }
+                if (previous != null) {
+                    KeystoreHelper.Loaded owner = cfg.protectionOwner;
+                    if (!previous.isCertificateLatestInLineage(owner.certificate)
+                            || !previous.isCertificateInLineage(cert)) {
+                        throw new IllegalArgumentException("Rotasi lanjutan membutuhkan pemilik terkini dan keystore utama dari lineage yang sama.");
+                    }
+                    SigningCertificateLineage.SignerConfig ownerConfig =
+                            new SigningCertificateLineage.SignerConfig.Builder(
+                                    owner.privateKey, owner.certificate).build();
+                    lineage = previous.spawnDescendant(ownerConfig, newConfig);
+                } else if (cfg.lineageFile != null && cfg.lineageFile.isFile()) {
                     lineage = SigningCertificateLineage.readFromFile(cfg.lineageFile)
                             .spawnDescendant(oldConfig, newConfig);
                 } else {
@@ -80,7 +100,7 @@ public final class ApkSignerHelper {
             if (cfg.guardDexTemplate != null) {
                 protectedInput = File.createTempFile("xync_guard_", ".apk", cfg.inputApk.getParentFile());
                 AntiResignHelper.prepare(cfg.inputApk, protectedInput, cfg.guardDexTemplate,
-                        cert, cfg.v31 ? cfg.rotationSigner.certificate : cert);
+                        cert, cfg.v31 ? cfg.rotationSigner.certificate : cert, cfg.protectionOwner);
                 signingInput = protectedInput;
             }
 
@@ -117,7 +137,8 @@ public final class ApkSignerHelper {
                 schemes.add("V4");
             }
 
-            if (cfg.guardDexTemplate != null) schemes.add("Anti-resign Beta");
+            if (cfg.guardDexTemplate != null) schemes.add(cfg.protectionOwner == null
+                    ? "Anti-resign AES-GCM" : "Perbarui key proteksi + AES-GCM");
             long ms = System.currentTimeMillis() - start;
             return SignResult.ok(cfg.outputApk, idsig, schemes, ms);
 

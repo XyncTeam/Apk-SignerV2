@@ -1,5 +1,5 @@
 #v2
-0
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/MainActivity.java	69746	1459	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/helper/AntiResignHelper.java	0	0	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/helper/GuardManifest.java	0	0	text
+1
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-3-beta-2/app/src/main/java/com/xync/apksigner/helper/AntiResignHelper.java	0	1	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-3-beta-2/app/src/main/java/com/xync/apksigner/MainActivity.java	37415	749	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-3-beta-2/app/src/main/java/com/xync/apksigner/helper/SigningConfig.java	0	0	text
