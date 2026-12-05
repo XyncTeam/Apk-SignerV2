@@ -7,7 +7,7 @@
 <p align="center">Sign APKs, rotate keys, and check signatures right from your phone.</p>
 
 <p align="center">
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Release"><img src="https://img.shields.io/badge/ApkSigner-1.1.9-6C63E8?style=flat-square" alt="ApkSigner 1.1.9" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.3%20Beta-6C63E8?style=flat-square" alt="ApkSigner 1.2.3 Beta" /></a>
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" alt="KeyGen 1.1.1" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 11 or newer" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" alt="Built with CodeAssist" /></a>
@@ -26,13 +26,15 @@ All signing and verification happens on your device. The project is built with *
 
 ## Downloads
 
-ApkSigner release: **1.1.9** — updated app icon and support for importing keystores from KeyGen.
+Current ApkSigner release: **1.2.3 Beta** — adds **anti-resign protection** for signed APKs, a dedicated protection switch, and an animated X ↔ ✔ shield icon.
 
-- **[Download APK 1.1.9](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/Apk.Signer_1.1.9.Release.apk)** — ready to install and use.
-- **[Download the CodeAssist project 1.1.9](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Release/apksigner-1-1-9.caproj)** — ready to import and tinker with.
+> This is a **Beta release**, not a stable version. Protection is still being developed and may not work with every APK.
+
+- **[Download APK 1.2.3 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.3.Beta.apk)** — ready to install and use.
+- **[Download the CodeAssist project 1.2.3 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-3-beta.caproj)** — ready to import and tinker with.
 - **[All releases](https://github.com/XyncTeam/Apk-SignerV2/releases)** — see release notes and files.
 
-**Requires Android 11 / API 30 or newer.** The ApkSigner source in `ApkSigner/project/` currently lists version **1.1.9**.
+**Requires Android 11 / API 30 or newer.** The ApkSigner source in `ApkSigner/project/` currently lists version **1.2.3 Beta**.
 
 ## What can it do?
 
@@ -46,7 +48,8 @@ ApkSigner release: **1.1.9** — updated app icon and support for importing keys
 | Signature checks | Check V1, V2, V3, V3.1, and V4 when its companion file is available. |
 | Certificate details | View subjects, issuers, serial numbers, algorithms, validity dates, SHA-256/SHA-1 fingerprints, and available rotation history. |
 | V4 file discovery | Look for `.idsig`/`.idsign` files in the APK's folder when it is accessible, or select one manually if needed. |
-| Interface | Material 3, an animated checkmark, and a bottom status area that disappears after about three seconds. |
+| Anti-resign · Beta | Add a certificate check to the output APK. A normal re-sign with a different certificate is rejected at startup as long as the guard remains unchanged. |
+| Interface | Material 3, a dedicated protection switch, an animated X ↔ ✔ shield icon, and a bottom status area that disappears after about three seconds. |
 | Import from KeyGen | Receive keystores directly from a compatible KeyGen app signed with the same app signing key. |
 
 ## Keystore Generator
@@ -72,8 +75,9 @@ KeyGen offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats with RSA, EC, or DS
 2. Select the APK you want to sign.
 3. Import a `.jks` / `.p12` keystore, or choose one from your saved keystores.
 4. Enter the matching alias and password.
-5. Choose the signing schemes, then tap **Sign APK**.
-6. Find the result in the output folder.
+5. Choose the signing schemes you need.
+6. To add protection, enable **Anti-resign** and read the Beta dialog. This is optional and defaults to OFF.
+7. Tap **Sign APK**, then find the result in the output folder.
 
 **V4 requires V2 or V3 to be enabled.** The V4 file is saved separately from the APK, not embedded in it.
 
@@ -86,6 +90,37 @@ KeyGen offers JKS, PKCS12 (`.p12` / `.pfx`), and BKS formats with RSA, EC, or DS
 5. Start signing. The app will create a signing lineage from the old key to the new one.
 
 Rotation starts at **Android 13 / API 33**. The new key is used from that version onward; earlier Android versions supported by the APK keep using the old key through the relevant signing schemes.
+
+## Anti-resign protection · Beta
+
+Want the signed APK to refuse to launch after being re-signed with a different certificate? Enable **Anti-resign** before signing. The app injects a startup provider and a guard DEX into the output APK, then pins the **SHA-256 certificate fingerprint** from your selected keystore. Your private key is **not embedded in the APK**.
+
+### How to use it
+
+1. Select the **original APK without Xync Anti-Resign protection**.
+2. Choose your keystore, enter its alias/password, and select the signing schemes.
+3. Enable the **Anti-resign** switch. The shield icon changes from X to ✔.
+4. Read the dialog and tap **Mengerti** to continue. Tapping **Batal** or dismissing the dialog without accepting turns the switch back OFF.
+5. Sign as usual, then install and test the result before sharing it.
+
+The protection dialog is currently in Indonesian. Its message translates to:
+
+> This feature is still in beta, so it is not perfect. It may work with some APKs and fail with others. As the developer, I am still working on this project, so please be patient.
+
+### What to expect
+
+| APK condition | Guard behavior |
+| --- | --- |
+| The active certificate matches the pin | The guard allows startup. The APK must still be compatible with the modification. |
+| Re-signed with a different certificate while the guard remains intact | Startup is rejected; the app cannot launch normally. Android may not display a force-close dialog. |
+| V3.1 rotation is enabled | The old key is checked below API 33, and the new key from API 33 onward. |
+| Anti-resign is OFF for an original APK | Normal signing, without adding a new guard. |
+
+**Beta support:** standalone APKs using a single process, with a complete sequence starting at `classes.dex`, and an APK minSdk of **21+**. This requirement applies to the APK being processed; the ApkSigner app itself **still requires Android 11+**.
+
+Split APKs, multiple/isolated processes, sharedUserId, and APKs without code are not supported yet. Packers or existing integrity protection may also cause an APK to fail after modification. If an APK already has Xync Anti-Resign, start again from the original APK to add fresh protection. Turning the switch OFF **does not remove an existing guard** from the input APK.
+
+**This is not bypass-proof.** It protects against ordinary re-signing, not every form of tampering. Someone who modifies the code, pin, or provider, or hooks signature checks, may bypass it. Only modify APKs you are authorized to change, and keep a secure backup of your original keystore.
 
 ## How to check an APK's signatures
 
@@ -144,6 +179,8 @@ A ZIP from **Code → Download ZIP** is not automatically a `.caproj` archive; e
 | KeyGen transfer to ApkSigner fails | Update both apps and make sure they are signed with the same app signing key. ApkSigner does not support BKS. |
 | Cannot open a keystore | Check the file, alias, keystore password, and private-key password. Store and key passwords can differ. |
 | V4 is not checked | Make sure the matching `.idsig` is available, or select it manually from the result dialog. |
+| A protected APK will not launch | Its certificate may not match, or it may be incompatible with guard injection. To test without protection, sign the **original APK** with Anti-resign OFF. |
+| Anti-resign rejects the selected APK | Check the Beta support limits above. Use a standalone APK without existing Xync Anti-Resign protection. |
 | The APK cannot update an existing app | Make sure the signing identity matches or that rotation supports the intended upgrade path. |
 | D8 complains about `nest mates` / `project-changed.jar` | Stop the build, clean the project or remove **`ApkSigner/project/app/build/`** from the repository root, reopen the project, and build again. Do not delete `src/`. |
 
