@@ -62,6 +62,16 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnPickApk, btnPickKeystore, btnShowSavedKeystores, btnSign;
     private EditText etAlias, etPassword;
     private CheckBox cbV1, cbV2, cbV3, cbV31, cbV4;
+    private com.google.android.material.materialswitch.MaterialSwitch cbAntiResign;
+    private AlertDialog antiResignDialog;
+    private boolean antiResignNoticeAccepted;
+    private android.animation.ValueAnimator protectionAnimator;
+    private GradientDrawable protectionBackground;
+    private ProtectionBadgeDrawable protectionBadge;
+    private android.widget.ImageView protectionCrossIcon, protectionCheckIcon;
+    private TextView protectionBeta;
+    private View protectionIcon;
+    private float protectionProgress;
     private ProgressBar progressBar;
     private CheckMarkView ivSuccess;
     private static final int KEYSTORE_PAGE_SIZE = 10;
@@ -204,6 +214,7 @@ public class MainActivity extends AppCompatActivity {
         container = findViewById(R.id.container);
         configureResultPanel();
         configureVerificationButton();
+        configureAntiResign(savedInstanceState);
         ViewCompat.setOnApplyWindowInsetsListener(container, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -403,6 +414,232 @@ public class MainActivity extends AppCompatActivity {
         if (oldSection != null) oldSection.setVisibility(View.GONE);
     }
 
+    private void configureAntiResign(Bundle state) {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_VERTICAL);
+        panel.setPadding((int) dp(14), (int) dp(12), (int) dp(12), (int) dp(12));
+        panel.setMinimumHeight((int) dp(76));
+        protectionBackground = new GradientDrawable();
+        protectionBackground.setOrientation(GradientDrawable.Orientation.TL_BR);
+        protectionBackground.setCornerRadius(dp(22));
+        panel.setBackground(protectionBackground);
+
+        android.widget.FrameLayout emblem = new android.widget.FrameLayout(this);
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        protectionBadge = new ProtectionBadgeDrawable();
+        icon.setImageDrawable(protectionBadge);
+        emblem.addView(icon, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        protectionCrossIcon = new android.widget.ImageView(this);
+        protectionCrossIcon.setImageResource(R.drawable.ic_protection_cross);
+        protectionCheckIcon = new android.widget.ImageView(this);
+        protectionCheckIcon.setImageResource(R.drawable.ic_protection_check);
+        for (android.widget.ImageView mark : new android.widget.ImageView[]{
+                protectionCrossIcon, protectionCheckIcon}) {
+            mark.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            android.widget.FrameLayout.LayoutParams markParams = new android.widget.FrameLayout.LayoutParams(
+                    (int) dp(24), (int) dp(24), Gravity.CENTER);
+            emblem.addView(mark, markParams);
+        }
+        emblem.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        protectionIcon = emblem;
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams((int) dp(42), (int) dp(46));
+        iconParams.rightMargin = (int) dp(12);
+        panel.addView(emblem, iconParams);
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(this);
+        title.setText("Anti-resign");
+        title.setTextColor(0xFFF0FFF9);
+        title.setTextSize(16);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        labels.addView(title);
+        protectionBeta = new TextView(this);
+        protectionBeta.setText("BETA");
+        protectionBeta.setTextSize(10);
+        protectionBeta.setLetterSpacing(0.16f);
+        protectionBeta.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams betaParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        betaParams.topMargin = (int) dp(3);
+        labels.addView(protectionBeta, betaParams);
+        labels.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        panel.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        cbAntiResign = new com.google.android.material.materialswitch.MaterialSwitch(this);
+        cbAntiResign.setContentDescription("Anti-resign, fitur beta");
+        cbAntiResign.setMinimumWidth((int) dp(64));
+        cbAntiResign.setMinimumHeight((int) dp(48));
+        cbAntiResign.setShowText(false);
+        cbAntiResign.setThumbIconDrawable(null);
+        cbAntiResign.setThumbIconTintList(null);
+        cbAntiResign.setThumbTintList(new android.content.res.ColorStateList(
+                new int[][]{new int[]{-android.R.attr.state_enabled},
+                        new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{0xFF71889C, 0xFF8CE0FF, 0xFF8CE0FF}));
+        cbAntiResign.setTrackTintList(new android.content.res.ColorStateList(
+                new int[][]{new int[]{-android.R.attr.state_enabled},
+                        new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{0xFF293A36, 0xFF25866F, 0xFF303D48}));
+        cbAntiResign.setTrackDecorationTintList(new android.content.res.ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{0xFF78E8C4, 0xFF60727F}));
+        antiResignNoticeAccepted = state != null && state.getBoolean("antiResignEnabled", false);
+        cbAntiResign.setChecked(antiResignNoticeAccepted);
+        panel.addView(cbAntiResign, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        applyProtectionAppearance(antiResignNoticeAccepted ? 1f : 0f);
+        cbAntiResign.setOnCheckedChangeListener((button, checked) -> {
+            animateProtection(checked);
+            if (checked) {
+                antiResignNoticeAccepted = false;
+                showProtectionNotice();
+            } else {
+                antiResignNoticeAccepted = false;
+            }
+        });
+        panel.setOnClickListener(v -> {
+            if (cbAntiResign.isEnabled()) cbAntiResign.performClick();
+        });
+        panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int index = container.indexOfChild(btnSign);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = (int) dp(4);
+        params.bottomMargin = (int) dp(12);
+        container.addView(panel, index < 0 ? container.getChildCount() : index, params);
+    }
+
+    private void showProtectionNotice() {
+        if (isFinishing() || isDestroyed()
+                || (antiResignDialog != null && antiResignDialog.isShowing())) return;
+        antiResignDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle("Proteksi Anti-resign · Beta")
+                .setMessage("Fitur ini masih beta, jadi belum sempurna dan di beberapa apk kadang work kadang juga gagal, saya sebagai developer masih mengembangkan proyek ini, jadi mohon bersabar")
+                .setPositiveButton("Mengerti", (dialog, which) -> antiResignNoticeAccepted = true)
+                .setNegativeButton("Batal", null)
+                .create();
+        antiResignDialog.setOnDismissListener(dialog -> {
+            antiResignDialog = null;
+            if (!antiResignNoticeAccepted && cbAntiResign.isChecked()) cbAntiResign.setChecked(false);
+        });
+        antiResignDialog.show();
+    }
+
+    private void animateProtection(boolean enabled) {
+        if (protectionAnimator != null) protectionAnimator.cancel();
+        float end = enabled ? 1f : 0f;
+        if (!Motion.enabled()) {
+            applyProtectionAppearance(end);
+            protectionIcon.setScaleX(1f);
+            protectionIcon.setScaleY(1f);
+            return;
+        }
+        protectionAnimator = android.animation.ValueAnimator.ofFloat(protectionProgress, end);
+        protectionAnimator.setDuration(360);
+        protectionAnimator.setInterpolator(Motion.STANDARD);
+        protectionAnimator.addUpdateListener(animation ->
+                applyProtectionAppearance((float) animation.getAnimatedValue()));
+        protectionAnimator.start();
+        Motion.cancel(protectionIcon);
+        protectionIcon.setScaleX(0.90f);
+        protectionIcon.setScaleY(0.90f);
+        protectionIcon.animate().scaleX(1f).scaleY(1f).setDuration(340)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.3f)).start();
+    }
+
+    private void applyProtectionAppearance(float progress) {
+        protectionProgress = progress;
+        protectionBackground.setColors(new int[]{
+                protectionColor(0xFF1B222D, 0xFF173E38, progress),
+                protectionColor(0xFF1D2232, 0xFF1C2C3D, progress)});
+        protectionBackground.setStroke(Math.max(1, (int) dp(1.2f)),
+                protectionColor(0xFF3A4658, 0xFF72E2BF, progress));
+        protectionBeta.setTextColor(protectionColor(0xFF9EACC1, 0xFF9AF5D6, progress));
+        protectionBadge.setProgress(progress);
+        float p = Math.max(0f, Math.min(1f, progress));
+        float crossAlpha = 1f - Math.min(1f, p / 0.65f);
+        float checkAlpha = Math.max(0f, (p - 0.35f) / 0.65f);
+        protectionCrossIcon.setAlpha(crossAlpha);
+        protectionCrossIcon.setRotation(45f * p);
+        protectionCrossIcon.setScaleX(1f - 0.25f * p);
+        protectionCrossIcon.setScaleY(1f - 0.25f * p);
+        protectionCheckIcon.setAlpha(checkAlpha);
+        protectionCheckIcon.setRotation(-35f * (1f - p));
+        protectionCheckIcon.setScaleX(0.75f + 0.25f * p);
+        protectionCheckIcon.setScaleY(0.75f + 0.25f * p);
+        protectionCrossIcon.setVisibility(p >= 1f ? View.INVISIBLE : View.VISIBLE);
+        protectionCheckIcon.setVisibility(p <= 0f ? View.INVISIBLE : View.VISIBLE);
+        cbAntiResign.setStateDescription(progress >= 0.5f ? "Aktif" : "Nonaktif");
+    }
+
+    private static int protectionColor(int start, int end, float progress) {
+        return (Integer) new android.animation.ArgbEvaluator().evaluate(progress, start, end);
+    }
+
+    private static final class ProtectionBadgeDrawable extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path shield = new android.graphics.Path();
+        private float progress;
+        private int opacity = 255;
+        private android.graphics.ColorFilter filter;
+
+        ProtectionBadgeDrawable() {
+            shield.moveTo(24, 3);
+            shield.cubicTo(30, 6, 37, 8, 43, 9);
+            shield.lineTo(43, 23);
+            shield.cubicTo(43, 34, 35, 42, 24, 47);
+            shield.cubicTo(13, 42, 5, 34, 5, 23);
+            shield.lineTo(5, 9);
+            shield.cubicTo(11, 8, 18, 6, 24, 3);
+            shield.close();
+        }
+
+        void setProgress(float value) { progress = value; invalidateSelf(); }
+
+        @Override public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect bounds = getBounds();
+            int save = canvas.save();
+            float scale = Math.min(bounds.width() / 48f, bounds.height() / 50f);
+            canvas.translate(bounds.left + (bounds.width() - 48f * scale) / 2f,
+                    bounds.top + (bounds.height() - 50f * scale) / 2f);
+            canvas.scale(scale, scale);
+            paint.setColorFilter(filter);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            paint.setColor(protectionColor(0xFF293345, 0xFF245D50, progress));
+            paint.setAlpha(opacity);
+            canvas.drawPath(shield, paint);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(2.3f);
+            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            paint.setColor(protectionColor(0xFF8293AC, 0xFF88F4CF, progress));
+            paint.setAlpha(opacity);
+            canvas.drawPath(shield, paint);
+            canvas.restoreToCount(save);
+        }
+
+        @Override public void setAlpha(int alpha) { opacity = alpha; invalidateSelf(); }
+        @Override public void setColorFilter(android.graphics.ColorFilter value) { filter = value; invalidateSelf(); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    private byte[] loadGuardTemplate() throws IOException {
+        try (java.io.InputStream input = getAssets().open("xync_guard.dex");
+             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                if (output.size() + count > 1024 * 1024) throw new IOException("Template anti-resign terlalu besar.");
+                output.write(buffer, 0, count);
+            }
+            return output.toByteArray();
+        }
+    }
+
     private void configureVerificationButton() {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -413,7 +650,7 @@ public class MainActivity extends AppCompatActivity {
         panel.addView(btnVerifyApk, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView hint = new TextView(this);
-        hint.setText("Versi 1.1.1 · Deteksi otomatis .idsig/.idsign di folder APK."
+        hint.setText("Versi 1.2.0 Beta · Deteksi otomatis .idsig/.idsign di folder APK."
                 + " Jika folder dibatasi provider, file V4 bisa dipilih dari dialog hasil.");
         hint.setTextColor(0xFFAAB2BD);
         hint.setTextSize(12);
@@ -903,7 +1140,7 @@ public class MainActivity extends AppCompatActivity {
         isSigning = signing;
         for (View control : new View[]{btnPickApk, btnPickKeystore,
                 btnShowSavedKeystores, btnSign, etAlias, etPassword,
-                cbV1, cbV2, cbV3, cbV31, cbV4,
+                cbV1, cbV2, cbV3, cbV31, cbV4, cbAntiResign,
                 btnPickRotationKeystore, btnSavedRotationKeystore,
                 etRotationAlias, etRotationPassword, etRotationKeyPassword, etOldKeyPassword,
                 btnVerifyApk}) {
@@ -1053,6 +1290,7 @@ public class MainActivity extends AppCompatActivity {
         state.putBoolean("startupStorageChecked", startupStorageChecked);
         state.putBoolean("pendingStorageSign", pendingSignAfterPermission);
         state.putBoolean("storageSettingsOpen", storagePermissionInFlight);
+        state.putBoolean("antiResignEnabled", cbAntiResign.isChecked() && antiResignNoticeAccepted);
         super.onSaveInstanceState(state);
     }
 
@@ -1093,7 +1331,12 @@ public class MainActivity extends AppCompatActivity {
             validationError(cbV2, "V4 membutuhkan V2 atau V3");
             return;
         }
+        if (cbAntiResign.isChecked() && !antiResignNoticeAccepted) {
+            showProtectionNotice();
+            return;
+        }
         if (!ensureStorageAccess()) return;
+        final boolean antiResign = cbAntiResign.isChecked();
 
         setSigning(true);
         stopResultMotion();
@@ -1145,6 +1388,7 @@ public class MainActivity extends AppCompatActivity {
                         .input(inApk)
                         .output(outputApk)
                         .rotationSigner(next)
+                        .antiResign(antiResign ? loadGuardTemplate() : null)
                         .v1(v1).v2(v2).v3(v3).v31(v31).v4(v4)
                         .build();
 
@@ -1206,6 +1450,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         resultPresentation++;
         cancelResultDismiss();
+        if (antiResignDialog != null) antiResignDialog.dismiss();
+        if (protectionAnimator != null) {
+            protectionAnimator.cancel();
+            protectionAnimator.removeAllUpdateListeners();
+        }
         if (signatureReportDialog != null) signatureReportDialog.dismiss();
         if (deleteKeystoreDialog != null) deleteKeystoreDialog.dismiss();
         if (savedKeystoreDialog != null) savedKeystoreDialog.dismiss();

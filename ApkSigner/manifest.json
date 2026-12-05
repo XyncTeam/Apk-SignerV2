@@ -1,11 +1,11 @@
 {
   "format": 1,
   "kind": "project",
-  "name": "ApkSigner 1.1.9",
-  "description": "",
-  "author": "XyncTeam",
+  "name": "ApkSigner 1.2.3 Beta",
+  "description": "- Added Protection for apk, so when someone tries to sign with a different key, the apk will exit itself\n\nVersion: 1.2.3 [Beta]\nCreator: XyncTeam",
+  "author": "XyncTeam [Project]",
   "createdBy": "CodeAssist",
-  "exportedAt": 1795912184390,
+  "exportedAt": 1796440654605,
   "isAndroid": true,
   "packageName": "com.xync.apksigner",
   "moduleCount": 1,
@@ -17,12 +17,12 @@
       "name": "app",
       "path": "app",
       "type": "android-app",
-      "files": 33,
-      "size": 162265
+      "files": 37,
+      "size": 205885
     }
   ],
-  "fileCount": 36,
-  "uncompressedSize": 164287,
+  "fileCount": 41,
+  "uncompressedSize": 211502,
   "hasBundledDeps": true,
   "iconEntry": null,
   "store": null

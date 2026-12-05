@@ -24,6 +24,7 @@ public final class ApkSignerHelper {
                                   List<X509Certificate> chain) {
         long start = System.currentTimeMillis();
         List<String> schemes = new ArrayList<>();
+        File protectedInput = null;
 
         if (cfg.inputApk == null || !cfg.inputApk.exists()) {
             return SignResult.fail(null, "Input APK tidak ada", 0);
@@ -75,8 +76,16 @@ public final class ApkSignerHelper {
                         next.chain).build());
             }
 
+            File signingInput = cfg.inputApk;
+            if (cfg.guardDexTemplate != null) {
+                protectedInput = File.createTempFile("xync_guard_", ".apk", cfg.inputApk.getParentFile());
+                AntiResignHelper.prepare(cfg.inputApk, protectedInput, cfg.guardDexTemplate,
+                        cert, cfg.v31 ? cfg.rotationSigner.certificate : cert);
+                signingInput = protectedInput;
+            }
+
             ApkSigner.Builder b = new ApkSigner.Builder(signers)
-                    .setInputApk(cfg.inputApk)
+                    .setInputApk(signingInput)
                     .setOutputApk(cfg.outputApk)
                     .setV1SigningEnabled(cfg.v1)
                     .setV2SigningEnabled(cfg.v2)
@@ -108,12 +117,15 @@ public final class ApkSignerHelper {
                 schemes.add("V4");
             }
 
+            if (cfg.guardDexTemplate != null) schemes.add("Anti-resign Beta");
             long ms = System.currentTimeMillis() - start;
             return SignResult.ok(cfg.outputApk, idsig, schemes, ms);
 
         } catch (Throwable t) {
             long ms = System.currentTimeMillis() - start;
             return SignResult.fail(cfg.outputApk, t.getMessage() != null ? t.getMessage() : t.toString(), ms);
+        } finally {
+            if (protectedInput != null && protectedInput.exists()) protectedInput.delete();
         }
     }
 }

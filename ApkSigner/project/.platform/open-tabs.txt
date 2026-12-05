@@ -1,4 +1,5 @@
 #v2
 0
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-1-8/app/src/main/java/com/xync/apksigner/MainActivity.java	0	57	text
-/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-1-8/app/src/main/java/com/xync/apksigner/KeystoreImportProvider.java	0	0	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/MainActivity.java	69746	1459	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/helper/AntiResignHelper.java	0	0	text
+/storage/emulated/0/Android/data/com.tyron.code/files/codeassist/projects/apksigner-1-2-2-beta/app/src/main/java/com/xync/apksigner/helper/GuardManifest.java	0	0	text
