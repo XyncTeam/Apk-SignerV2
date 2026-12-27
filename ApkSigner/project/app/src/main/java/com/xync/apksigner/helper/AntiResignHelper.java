@@ -33,8 +33,9 @@ public final class AntiResignHelper {
     static final String PROVIDER = decodeText(new byte[]{-111, -65, -70, 3, 85, 108, -93, 33, -121, -58, -35, 37, -18, 61, 49, 103, -78, -117, 31, -6, 85, 44, -76, -70, 99, 1, 42, 51, -5, -105, 5, 61, -2, -95, 97, 58, -97, 25, -46, 86, -120, 34, 48, -53});
     static final String OLD_PROVIDER = decodeText(new byte[]{-15, -93, 45, 25, 84, 124, -40, 127, -59, 51, -85, -113, -97, -1, 45, -101, 21, -32, 87, -57, 19, 40, 31, -62, 115, 90, 83, 67, 78, -122, 63, -88, -28, 71, 33, 119, -73});
     private static final String OLD_ENCRYPTED_HASH = decodeText(new byte[]{59, 9, 11, 70, -47, -107, -9, -3, 25, -48, -117, -30, -85, 34, 30, 35, 26, 109, -50, -32, -55, -115, 23, -117, -52, 8, -78, 96, 72, -78, 19, -49, 79, 91, 46, 1, 1, 8, -95, -52, 65, 110, 41, 48, 109, -55, -115, 126, 87, 84, -107, 103, -43, 11, -2, -64, -116, -66, 13, -37, 41, -55, 60, -104});
-    private static final String TEMPLATE_HASH = decodeText(new byte[]{54, 12, 6, 18, -122, -104, -5, -82, 24, -38, -113, -32, -2, 118, 79, 115, 72, 60, -109, -72, -58, -45, 18, -117, -104, 85, -23, 60, 70, -79, 79, -54, 24, 12, 45, 12, 4, 83, -95, -49, 16, 105, 41, 52, 110, -53, -116, 121, 6, 95, -57, 104, -47, 91, -85, -64, -116, -29, 10, -40, 126, -63, 62, -105});
+    private static final String TEMPLATE_HASH = decodeText(new byte[]{48, 1, 4, 64, -41, -106, -13, -88, 27, -38, -116, -73, -85, 112, 75, 41, 74, 110, -60, -71, -51, -119, 31, -37, -52, 89, -19, 104, 78, -77, 19, -56, 27, 92, 114, 2, 1, 1, -93, -103, 17, 111, 44, 51, 106, -103, -38, 112, 3, 8, -98, 103, -42, 88, -86, -111, -39, -29, 90, -33, 126, -49, 107, -99});
     private static final String PREVIOUS_TEMPLATE_HASH = decodeText(new byte[]{48, 11, 7, 68, -124, -59, -6, -4, 27, -122, -34, -80, -81, 34, 79, 114, 66, 106, -59, -27, -104, -115, 21, -118, -100, 89, -72, 97, 29, -73, 69, -100, 72, 86, 125, 82, 81, 1, -94, -99, 69, 58, 43, 62, 107, -58, -40, 112, 87, 13, -106, 106, -42, 88, -91, -107, -33, -79, 95, -37, 42, -104, 108, -50});
+    private static final String BROKEN_TEMPLATE_HASH = decodeText(new byte[]{54, 12, 6, 18, -122, -104, -5, -82, 24, -38, -113, -32, -2, 118, 79, 115, 72, 60, -109, -72, -58, -45, 18, -117, -104, 85, -23, 60, 70, -79, 79, -54, 24, 12, 45, 12, 4, 83, -95, -49, 16, 105, 41, 52, 110, -53, -116, 121, 6, 95, -57, 104, -47, 91, -85, -64, -116, -29, 10, -40, 126, -63, 62, -105});
     static final String KEY = decodeText(new byte[]{21, 49, -64, 9, 11, -62, 57, -59, 17, -12, -6, 65, 22, -24, -2, -127, -71, -68, 76, -93, 102, 91, -66, 1, -65, 87, 66});
     static final String POLICY = decodeText(new byte[]{-3, 56, 56, 43, -38, 113, 87, -51, -128, -97, -89, -88, -92, 17, 36, 75, -75, -42, -16, -24, -124, -12, -102, 106, 29, -85, 40, 65, -3, 94});
     private static final Pattern DEX = Pattern.compile("classes(?:([2-9][0-9]*|1[0-9]+))?\\.dex");
@@ -114,8 +115,9 @@ public final class AntiResignHelper {
                 if (hasKey || hasPolicy) {
                     boolean current = MessageDigest.isEqual(hash(existingGuard), hash(template));
                     boolean previousTemplate = MessageDigest.isEqual(hash(existingGuard), fromHex(PREVIOUS_TEMPLATE_HASH));
+                    boolean brokenTemplate = MessageDigest.isEqual(hash(existingGuard), fromHex(BROKEN_TEMPLATE_HASH));
                     boolean previousFormat = MessageDigest.isEqual(hash(existingGuard), fromHex(OLD_ENCRYPTED_HASH));
-                    if (!hasKey || !hasPolicy || (!current && !previousTemplate && !previousFormat)
+                    if (!hasKey || !hasPolicy || (!current && !previousTemplate && !brokenTemplate && !previousFormat)
                             || parsed.isCurrentGuard() == previousFormat) {
                         throw new IOException("Format guard/data proteksi tidak dikenal atau tidak lengkap.");
                     }
