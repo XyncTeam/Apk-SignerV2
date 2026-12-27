@@ -7,7 +7,7 @@
 <p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala. Gas!</p>
 
 <p align="center">
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre-Release-6C63E8?style=flat-square" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre--Release-6C63E8?style=flat-square" /></a>
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&logo=android&logoColor=white" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" /></a>
@@ -30,8 +30,8 @@ Versi sekarang: **1.2.8 Pre-Release** (versionCode **12**). Di update ini protek
 
 > Ini rilis **Beta**, bukan final yang sok suci. Proteksi masih dikembangin dan belum tentu cocok sama semua APK. Backup APK asli sama keystore lu, bos.
 
-- **[Download APK 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.8.PreRelease.apk)** — langsung install dan pakai.
-- **[Download project CodeAssist 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-8-pre-release-12.caproj.zip)** — buat yang mau ngoprek sendiri.
+- **[Download APK 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.8.Pre-Release.apk)** — langsung install dan pakai.
+- **[Download project CodeAssist 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-8-pre-release-12.caproj)** — buat yang mau ngoprek sendiri.
 - **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — liat semua versi dan file-nya di sini.
 
 **Butuh Android 11 / API 30 ke atas.** Source ApkSigner di `ApkSigner/project/` sekarang ngelist versi **1.2.8 Pre-Release**.
