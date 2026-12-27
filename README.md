@@ -4,10 +4,10 @@
 
 <h1 align="center">Xync APK Signer V2</h1>
 
-<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala. Gas! 🔥</p>
+<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala. Gas!</p>
 
 <p align="center">
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.7%20Beta-6C63E8?style=flat-square" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre-Release-6C63E8?style=flat-square" /></a>
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&logo=android&logoColor=white" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" /></a>
@@ -26,22 +26,23 @@ Semua proses signing dan verifikasi jalan di perangkat lu sendiri. Project-nya d
 
 ## Download
 
-Versi sekarang: **1.2.7 Beta** (versionCode **11**). Di update ini proteksinya diketatin lagi: policy tetap pakai **AES-256-GCM**, key-nya dibungkus enkripsi, template guard `protectV2.dex` divalidasi lebih galak, dan dex guard `protectV2.dex` sendiri sekarang dibangun pakai **R8** biar kode decrypt di dalem APK terproteksi nggak gampang dibaca orang luar. Build signer-nya sendiri sengaja **tanpa R8/minify** biar enteng pas di-build di HP.
+Versi sekarang: **1.2.8 Pre-Release** (versionCode **12**). Di update ini proteksinya diketatin lagi: policy tetap pakai **AES-256-GCM**, key-nya dibungkus enkripsi, template guard `protectV2.dex` divalidasi lebih galak, dan dex guard `protectV2.dex` sendiri sekarang dibangun pakai **R8** biar kode decrypt di dalem APK terproteksi nggak gampang dibaca orang luar. Build signer-nya sendiri sengaja **tanpa R8/minify** biar enteng pas di-build di HP.
 
 > Ini rilis **Beta**, bukan final yang sok suci. Proteksi masih dikembangin dan belum tentu cocok sama semua APK. Backup APK asli sama keystore lu, bos.
 
-- **[Download APK 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.7.Beta.apk)** — langsung install dan pakai.
-- **[Download project CodeAssist 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-7-beta-11.caproj.zip)** — buat yang mau ngoprek sendiri.
+- **[Download APK 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.8.PreRelease.apk)** — langsung install dan pakai.
+- **[Download project CodeAssist 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-8-pre-release-12.caproj.zip)** — buat yang mau ngoprek sendiri.
 - **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — liat semua versi dan file-nya di sini.
 
-**Butuh Android 11 / API 30 ke atas.** Source ApkSigner di `ApkSigner/project/` sekarang ngelist versi **1.2.7 Beta**.
+**Butuh Android 11 / API 30 ke atas.** Source ApkSigner di `ApkSigner/project/` sekarang ngelist versi **1.2.8 Pre-Release**.
 
-## Yang baru di 1.2.7
+## Yang baru di 1.2.8 Pre-Release
 
-- **Enkripsi diketatin lagi.** Format `key.bin` / `policy.bin` sengaja nggak diubah biar APK yang udah terproteksi versi lama masih bisa di-update key-nya, tapi `protectV2.dex` sekarang di-rebuild dari source aslinya pakai R8 — nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak lagi polosan di dalem DEX. Sisi signer juga diketatin: string sensitif nggak ditulis polosan, hash template dipin ke DEX baru, header DEX + SHA-1 signature + Adler32 checksum dicek semua, dan buffer key/pin di-wipe abis dipakai.
-- **Signer tanpa R8, dex guard tetap R8.** Demi HP low-end, release build ApkSigner sekarang `minifyEnabled = false` dan `shrinkResources = false` — nggak pakai R8 sama sekali, enteng kayak dulu. Yang kena R8 cuma `protectV2.dex`-nya: dibangun terpisah dari source aslinya, nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak polosan. Dalem APK hasil proteksi tetep susah dibaca, HP lu tetep bisa napas.
-- **Dialog update diperbarui.** Pas pertama kali dibuka, dialog sekarang ngejelasin perubahan 1.2.7 pakai bahasa gaul: enkripsi diketatin, dex guard di-R8, verifikasi template `protectV2.dex` lebih ketat.
-- **Versi naik.** `versionName` jadi **1.2.7 Beta**, `versionCode` jadi **11**.
+- **Fix FC dex guard.** Di build 1.2.7 kemarin, dex guard-nya ngeref `PackageInfo$SigningInfo` yang nested, padahal di framework Android aslinya class itu top-level: `android.content.pm.SigningInfo`. Akibatnya APK terproteksi force close pas dibuka. Di 1.2.8 dex guard di-rebuild pakai android.jar asli dari SDK, jadi semua ref framework-nya sekarang bener dan cocok sama dex lama yang aman.
+- **Enkripsi + R8 guard dipertahankan.** Format `key.bin` / `policy.bin` tetap sama biar APK yang udah terproteksi versi lama masih bisa di-update key-nya. `protectV2.dex` tetap dibangun terpisah pakai R8 — nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak polosan di dalem DEX. Sisi signer juga diketatin: string sensitif nggak ditulis polosan, hash template dipin ke dex baru, header DEX + SHA-1 signature + Adler32 checksum dicek semua, dan buffer key/pin di-wipe abis dipakai.
+- **Signer tetap tanpa R8.** Release build ApkSigner sekarang `minifyEnabled = false` dan `shrinkResources = false`, `proguard-rules.pro` kosong — enteng dan kuat di HP low-end. Yang kena R8 cuma dex guard-nya.
+- **APK rusak kemarin bisa diselamatin.** Signer 1.2.8 nerima hash dex guard FC build sebelumnya sebagai template yang dikenal di jalur Perbarui key proteksi. Jadi APK yang udah terlanjur FC bisa diganti dex guard-nya tanpa balik ke APK asli, asal signature input masih valid dan key pemiliknya bener.
+- **Dialog update + versi naik.** Dialog sekarang labelnya V1.2.8 dan ngejelasin fix FC ini pakai bahasa gaul. `versionName` jadi **1.2.8 Pre-Release**, `versionCode` jadi **12**.
 
 ## Fiturnya apa aja sih?
 
@@ -150,7 +151,7 @@ assets/xync_protect/
 
 Ciphertext-nya diiket ke nama package lewat AAD. Kalau datanya hilang, rusak, atau gagal autentikasi, guard langsung nolak startup. **Key AES ini bukan private key signing lu** — private key dan password signing lu nggak masuk ke output.
 
-Di 1.2.7, sisi signer-nya diketatin lagi: template `protectV2.dex` wajib lolos hash pin SHA-256 + cek header DEX + SHA-1 signature + Adler32 checksum sebelum dipakai. String sensitif buat wrap/AAD nggak lagi ditulis polosan di kode signer, dan material key/pin di memory di-wipe abis dipakai. Dex guard-nya sendiri dibangun pakai R8 secara terpisah, jadi kode decrypt di dalem APK terproteksi nggak disimpen polosan nungguin diintip orang — sementara build signer-nya sendiri nggak pakai R8 biar enteng di HP.
+Di 1.2.8 Pre-Release, sisi signer-nya diketatin lagi: template `protectV2.dex` wajib lolos hash pin SHA-256 + cek header DEX + SHA-1 signature + Adler32 checksum sebelum dipakai. String sensitif buat wrap/AAD nggak lagi ditulis polosan di kode signer, dan material key/pin di memory di-wipe abis dipakai. Dex guard-nya sendiri dibangun terpisah pakai R8 + android.jar asli SDK (semua ref framework-nya bener, nggak ada lagi SigningInfo nested yang bikin FC), jadi kode decrypt di dalem APK terproteksi nggak disimpen polosan nungguin diintip orang — sementara build signer-nya sendiri nggak pakai R8 biar enteng di HP.
 
 Tapi jangan salah paham: karena key AES ikut ada di APK, orang yang ngebongkar APK masih bisa mendekripsi atau bikin ulang policy. Ini **ngehambat orang males**, buat naikin effort reversing — bukan tempat nyimpen rahasia yang beneran aman. Sertifikat Android sendiri juga publik dan fingerprint-nya bisa dihitung dari signature APK.
 
@@ -201,7 +202,7 @@ Konfigurasi build sekarang:
 | Java language level | 11 |
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 30 |
-| Versi app | 1.2.7 Beta (11) |
+| Versi app | 1.2.8 Pre-Release (12) |
 | Build signer | Tanpa R8: `minifyEnabled = false`, `shrinkResources = false` (HP-friendly). `protectV2.dex` dibangun terpisah pakai R8 |
 | Android apksig | 8.7.2 |
 | Material Components | 1.14.0, pakai tema Material 3 |

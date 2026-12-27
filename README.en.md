@@ -4,10 +4,10 @@
 
 <h1 align="center">Xync APK Signer V2</h1>
 
-<p align="center">Sign APKs, rotate keys, check signatures — right from your phone. No PC, no cable drama. Gas! 🔥</p>
+<p align="center">Sign APKs, rotate keys, check signatures — right from your phone. No PC, no cable drama. Gas!</p>
 
 <p align="center">
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.7%20Beta-6C63E8?style=flat-square" alt="ApkSigner 1.2.7 Beta" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre-Release-6C63E8?style=flat-square" alt="ApkSigner 1.2.8 Pre-Release" /></a>
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" alt="KeyGen 1.1.1" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 11 or newer" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" alt="Built with CodeAssist" /></a>
@@ -26,22 +26,23 @@ All signing and verification runs on your own device. The project is built with 
 
 ## Download
 
-Current release: **1.2.7 Beta** (versionCode **11**). This update locks protection down harder: the policy still uses **AES-256-GCM**, the key is wrapped with another encryption layer, the `protectV2.dex` guard template gets validated way stricter, and the `protectV2.dex` guard itself is now built with **R8** so the decrypt code inside protected APKs isn't just sitting there begging to be read. The signer's own build deliberately runs **without R8/minify** so it stays light on weak phones.
+Current release: **1.2.8 Pre-Release** (versionCode **12**). This update locks protection down harder: the policy still uses **AES-256-GCM**, the key is wrapped with another encryption layer, the `protectV2.dex` guard template gets validated way stricter, and the `protectV2.dex` guard itself is now built with **R8** so the decrypt code inside protected APKs isn't just sitting there begging to be read. The signer's own build deliberately runs **without R8/minify** so it stays light on weak phones.
 
 > Heads up: this is still a **Beta**, not some untouchable final build. Protection is actively developed and may not play nice with every APK. Keep backups of the original APK and your keystore locked in somewhere safe, bos.
 
-- **[Download APK 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.7.Beta.apk)** — install and go.
-- **[Download the CodeAssist project 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-7-beta-11.caproj.zip)** — for the curious tinkerer.
+- **[Download APK 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.8.PreRelease.apk)** — install and go.
+- **[Download the CodeAssist project 1.2.8 Pre-Release](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-8-pre-release-12.caproj.zip)** — for the curious tinkerer.
 - **[All releases](https://github.com/XyncTeam/Apk-SignerV2/releases)** — every version and file lives here.
 
-**Requires Android 11 / API 30 or newer.** The ApkSigner source in `ApkSigner/project/` now lists version **1.2.7 Beta**.
+**Requires Android 11 / API 30 or newer.** The ApkSigner source in `ApkSigner/project/` now lists version **1.2.8 Pre-Release**.
 
-## What's new in 1.2.7
+## What's new in 1.2.8 Pre-Release
 
-- **Encryption tightened up.** The `key.bin` / `policy.bin` format stays the same on purpose so APKs protected by older builds can still migrate their keys, but `protectV2.dex` itself is now rebuilt from its original source with R8 — decrypt helper names get scrambled and the wrap/AAD/path strings no longer sit in plain text inside the DEX. The signer side is locked down too: sensitive strings aren't stored in plain text, the template hash is pinned to the new DEX, DEX header + SHA-1 signature + Adler32 checksum are all verified, and key/pin buffers get wiped after use.
-- **Signer skips R8, guard dex keeps it.** For low-end phones, the ApkSigner release build now uses `minifyEnabled = false` and `shrinkResources = false` — zero R8, nice and light. The only thing R8 touches is `protectV2.dex`: built separately from its original source, decrypt helper names scrambled, wrap/AAD/path strings no longer plain text. Output APKs stay annoying to reverse; your phone stays breathing.
-- **Update dialog refreshed.** First launch now shows a changelog dialog explaining the 1.2.7 changes in properly unhinged casual language: tighter encryption, R8-built guard dex, stricter `protectV2.dex` template checks.
-- **Version bump.** `versionName` is now **1.2.7 Beta**, `versionCode` is **11**.
+- **Guard dex FC fixed.** In the 1.2.7 build, the guard dex referenced a nested `PackageInfo$SigningInfo`, but in the real Android framework that class is top-level: `android.content.pm.SigningInfo`. Protected APKs force-closed on launch because of it. In 1.2.8 the guard dex is rebuilt against the real SDK android.jar, so every framework reference is correct and matches the known-good old dex.
+- **Encryption + R8 guard stay.** The `key.bin` / `policy.bin` format is unchanged so APKs protected by older builds can still migrate their keys. `protectV2.dex` is still built separately with R8 — decrypt helper names scrambled, wrap/AAD/path strings no longer plain text inside the DEX. Signer side stays locked down too: sensitive strings not stored in plain text, template hash pinned to the new dex, DEX header + SHA-1 signature + Adler32 checksum all verified, key/pin buffers wiped after use.
+- **Signer still skips R8.** The ApkSigner release build stays at `minifyEnabled = false` and `shrinkResources = false` with an empty `proguard-rules.pro` — light and happy on low-end phones. Only the guard dex gets R8.
+- **Yesterday's broken APKs can be rescued.** This signer accepts the previous FC build's guard dex hash as a known template in the protection-update flow, so an affected APK can get its guard dex swapped without going back to the original APK, as long as the input signature is still valid and the owner key is correct.
+- **Update dialog + version bump.** The dialog now reads V1.2.8 and explains this FC fix in properly unhinged casual language. `versionName` is now **1.2.8 Pre-Release**, `versionCode` is **12**.
 
 ## What can it do?
 
@@ -150,7 +151,7 @@ assets/xync_protect/
 
 Ciphertext is bound to the package name via AAD. Lose it, corrupt it, or fail authentication and the guard rejects startup on the spot. **That AES key is not your signing private key** — your private key and signing password never enter the output.
 
-In 1.2.7 the signer side got the lockdown treatment: `protectV2.dex` must pass a pinned SHA-256 hash plus DEX-header, SHA-1 signature, and Adler32 checksum verification before it's used. Sensitive wrap/AAD strings are no longer written in plain text in the signer code, key/pin material is wiped from memory after use, and the guard dex itself is built separately with R8, so the decrypt path inside protected APKs isn't just presented in a nice readable font for reverse engineers — while the signer build itself skips R8 to stay light on weak phones.
+In 1.2.8 Pre-Release the signer side got the lockdown treatment: `protectV2.dex` must pass a pinned SHA-256 hash plus DEX-header, SHA-1 signature, and Adler32 checksum verification before it's used. Sensitive wrap/AAD strings are no longer written in plain text in the signer code, key/pin material is wiped from memory after use, and the guard dex itself is built separately with R8 against the real SDK android.jar (every framework reference correct — no more nested SigningInfo causing FCs), so the decrypt path inside protected APKs is not just presented in a nice readable font for reverse engineers — while the signer build itself skips R8 to stay light on weak phones.
 
 Still, don't kid yourself: since the AES key lives inside the APK, anyone determined enough can decrypt or rebuild the policy. This raises the cost of reversing and blocks casual re-signing — it is **not** a vault for real secrets. Android certs are public anyway and fingerprints can be computed straight from the APK signature.
 
@@ -201,7 +202,7 @@ Current build config:
 | Java language level | 11 |
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 30 |
-| App version | 1.2.7 Beta (11) |
+| App version | 1.2.8 Pre-Release (12) |
 | Signer build | No R8: `minifyEnabled = false`, `shrinkResources = false` (phone-friendly). `protectV2.dex` is built separately with R8 |
 | Android apksig | 8.7.2 |
 | Material Components | 1.14.0 with the Material 3 theme |
