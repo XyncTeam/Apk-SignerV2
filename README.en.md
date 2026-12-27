@@ -4,7 +4,7 @@
 
 <h1 align="center">Xync APK Signer V2</h1>
 
-<p align="center">Sign APKs, rotate keys, check signatures — right from your phone. No PC, no cable drama. Gas!</p>
+<p align="center">Sign APKs, rotate keys, check signatures — right from your phone. No PC, no cable drama.</p>
 
 <p align="center">
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre--Release-6C63E8?style=flat-square" alt="ApkSigner 1.2.8 Pre-Release" /></a>
