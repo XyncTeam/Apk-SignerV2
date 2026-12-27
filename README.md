@@ -4,10 +4,10 @@
 
 <h1 align="center">Xync APK Signer V2</h1>
 
-<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala.</p>
+<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala. Gas! 🔥</p>
 
 <p align="center">
-  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.5%20Beta-6C63E8?style=flat-square" /></a>
+  <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.7%20Beta-6C63E8?style=flat-square" /></a>
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen"><img src="https://img.shields.io/badge/KeyGen-1.1.1-2BAA94?style=flat-square" /></a>
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=flat-square&logo=android&logoColor=white" /></a>
   <a href="https://github.com/tyron12233/CodeAssist"><img src="https://img.shields.io/badge/Built%20with-CodeAssist-3979C6?style=flat-square" /></a>
@@ -20,82 +20,90 @@
 
 ## ApkSigner
 
-**Xync APK Signer V2** itu aplikasi Android buat nge-sign APK sekaligus ngecek signature APK lain. Mau pakai keystore sendiri, rotasi dari key lama ke key baru, atau cuma pengen liat fingerprint sertifikat? Semua bisa langsung dari HP, tanpa root, tanpa ribet.
+**Xync APK Signer V2** itu aplikasi Android buat nge-sign APK sekaligus ngecek signature APK lain. Mau pakai keystore sendiri, rotasi dari key lama ke key baru, atau cuma pengen liat fingerprint sertifikat? Semua bisa langsung dari HP, tanpa root, tanpa ribet, tanpa drama kabel USB.
 
-Semua proses signing dan verifikasi jalan di perangkat lu sendiri. Dibangun pakai **Java** dengan format project native **CodeAssist**.
+Semua proses signing dan verifikasi jalan di perangkat lu sendiri. Project-nya dibangun pakai **Java** dengan format native **CodeAssist**.
 
 ## Download
 
-Versi sekarang: **1.2.5 Beta** — fitur **anti-resign** sekarang bisa diperbarui ke key baru, asal lu bisa buktiin lu emang pemilik key-nya. Data pin proteksinya juga udah pakai enkripsi **AES-256-GCM** di assets.
+Versi sekarang: **1.2.7 Beta** (versionCode **11**). Di update ini proteksinya diketatin lagi: policy tetap pakai **AES-256-GCM**, key-nya dibungkus enkripsi, template guard `protectV2.dex` divalidasi lebih galak, dan build release sekarang jalan pakai **R8 ketat** (`minifyEnabled` + `shrinkResources` aktif) biar kode decrypt di signer nggak gampang dibaca orang luar.
 
-> Ini masih **Beta** ya, bukan versi stabil. Fitur proteksinya masih dikembangin dan belum tentu cocok buat semua APK. Jangan expect sempurna.
+> Ini rilis **Beta**, bukan final yang sok suci. Proteksi masih dikembangin dan belum tentu cocok sama semua APK. Backup APK asli sama keystore lu, bos.
 
-- **[Download APK 1.2.5 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.5.Beta.apk)** — langsung install dan pakai.
-- **[Download project CodeAssist 1.2.5 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-5-beta-2.caproj)** — buat yang mau ngoprek sendiri.
-- **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — lihat catatan dan file rilis lengkapnya.
+- **[Download APK 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/Apk.Signer_1.2.7.Beta.apk)** — langsung install dan pakai.
+- **[Download project CodeAssist 1.2.7 Beta](https://github.com/XyncTeam/Apk-SignerV2/releases/download/Beta/apksigner-1-2-7-beta-11.caproj.zip)** — buat yang mau ngoprek sendiri.
+- **[Semua rilis](https://github.com/XyncTeam/Apk-SignerV2/releases)** — liat semua versi dan file-nya di sini.
 
-**Minimal Android 11 / API 30.** Source ApkSigner ada di `ApkSigner/project/`, versi saat ini **1.2.5 Beta**.
+**Butuh Android 11 / API 30 ke atas.** Source ApkSigner di `ApkSigner/project/` sekarang ngelist versi **1.2.7 Beta**.
+
+## Yang baru di 1.2.7
+
+- **Enkripsi diketatin lagi.** Format `key.bin` / `policy.bin` sengaja nggak diubah biar APK yang udah terproteksi versi lama masih bisa di-update key-nya, tapi `protectV2.dex` sekarang di-rebuild dari source aslinya pakai R8 — nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak lagi polosan di dalem DEX. Sisi signer juga diketatin: string sensitif nggak ditulis polosan, hash template dipin ke DEX baru, header DEX + SHA-1 signature + Adler32 checksum dicek semua, dan buffer key/pin di-wipe abis dipakai.
+- **R8 release jauh lebih ketat.** Release build sekarang `minifyEnabled = true` dan `shrinkResources = true`. Helper decrypt/encrypt (`AntiResignHelper`, `GuardManifest`) sengaja **nggak** dikeep pakai nama asli, jadi R8 bebas ngerename class/member, ngeratain package, dan buang `SourceFile` + line number table. Orang luar makin males ngoprek isi APK-nya.
+- **Dialog update diperbarui.** Pas pertama kali dibuka, dialog sekarang ngejelasin perubahan 1.2.7 pakai bahasa gaul: enkripsi diketatin, Java decrypt kena R8, verifikasi template `protectV2.dex` lebih ketat.
+- **Versi naik.** `versionName` jadi **1.2.7 Beta**, `versionCode` jadi **11**.
 
 ## Fiturnya apa aja sih?
 
-| Fitur | Penjelasan |
+| Fitur | Keterangan |
 | --- | --- |
-| Sign APK | Pilih skema V1, V2, V3, V3.1, atau V4 sesuai kebutuhan lu. |
-| Keystore sendiri | Import file `.jks` atau `.p12` punya lu sendiri. |
-| Daftar keystore | Pilih atau hapus key lewat dialog, maks 10 item per halaman ada tombol Prev/Next-nya. |
-| Rotasi key V3.1 | Masukin key lama dan key baru, masing-masing punya alias dan password sendiri. |
-| Password key terpisah | Pas rotasi, ada kolom opsional kalau password private key-nya beda dari password keystore. |
-| Cek signature | Periksa V1, V2, V3, V3.1, dan V4 selama file pendampingnya ada. |
-| Detail sertifikat | Lihat subject, issuer, serial, algoritma, masa berlaku, fingerprint SHA-256/SHA-1, plus riwayat rotasi kalau ada. |
-| Deteksi file V4 | Nyari `.idsig`/`.idsign` otomatis di folder APK, atau lu bisa pilih manual kalau perlu. |
-| Anti-resign · Beta | Nyisipin guard ke APK output biar nggak bisa di-resign sembarangan pakai sertifikat lain. |
-| Perbarui key proteksi | Sign ulang APK terproteksi ke key baru setelah key pemilik dan signature APK input lolos validasi, tanpa numpuk guard. |
-| Policy terenkripsi | Pin sertifikat disimpan pakai AES-256-GCM, key AES dan nonce-nya acak tiap output. Ini obfuscation, bukan proteksi mutlak ya. |
-| Tampilan | Material 3 dan status bawah yang otomatis hilang sekitar 3 detik. |
-| Import dari KeyGen | Terima keystore langsung dari KeyGen yang kompatibel dan ditandatangani pakai key aplikasi yang sama. |
+| Signing APK fleksibel | Pilih skema V1, V2, V3, V3.1, dan V4 sesuai kebutuhan. |
+| Keystore sendiri | Import file `.jks` atau `.p12`. |
+| Keystore tersimpan | Pilih/hapus key dari dialog, maksimal 10 per halaman, ada tombol Prev/Next. |
+| Rotasi key V3.1 | Sediain key lama dan key baru, masing-masing pakai alias + password sendiri. |
+| Password private key terpisah | Pas rotasi ada field opsional buat password private key yang beda dari password keystore. |
+| Cek signature APK | Periksa V1, V2, V3, V3.1, dan V4 kalau file pendampingnya tersedia. |
+| Detail sertifikat | Subject, issuer, nomor seri, algoritma, masa berlaku, fingerprint SHA-256/SHA-1, sampai riwayat rotasi kalau ada. |
+| Deteksi file V4 | Cari file `.idsig` / `.idsign` di folder APK kalau bisa diakses, atau pilih manual sesuka lu. |
+| Anti-resign · Beta | Tambahin cek sertifikat di APK output. Kalau APK di-resign pakai sertifikat lain dan guard-nya masih utuh, startup bakal ditolak. |
+| Update key proteksi | Sign ulang APK yang udah terproteksi ke key target setelah validasi key owner + signature APK input, tanpa numpuk guard baru. |
+| Policy terenkripsi | Pin sertifikat disimpen pakai AES-256-GCM, key dibungkus enkripsi lagi, salt + nonce random di setiap output. Ini ngobfuscate, bukan mantra anti-bypass. |
+| Dialog update | Info versi baru muncul sekali pas app dibuka pertama kali di versi itu. |
+| Import dari KeyGen | Terima keystore langsung dari app KeyGen yang kompatibel dan ditandatangani pakai app signing key yang sama. |
+| Interface | Material 3, status bar bawah yang ilang sendiri setelah ±3 detik. |
 
 ## Keystore Generator
 
-<img src=".github/assets/keystore-generator.svg" width="88" alt="Logo Xync KeyGen" />
+<img src=".github/assets/keystore-generator.svg" width="88" alt="Xync KeyGen logo" />
 
-**Xync KeyGen** itu aplikasi pendamping yang berdiri sendiri, khusus buat bikin keystore langsung di Android. Source-nya ada di [`KeystoreGenerator/project/`](KeystoreGenerator/project/), versi **1.1.1 Release**.
+**Xync KeyGen** itu app pendamping terpisah buat bikin keystore langsung di Android. Source CodeAssist-nya ada di [`KeystoreGenerator/project/`](KeystoreGenerator/project/), versinya **1.1.1 Release**.
 
 - **[Download Keystore Generator 1.1.1](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/Keystore.Generator_1.1.1.Release.apk)** — langsung pakai.
 - **[Download project CodeAssist KeyGen 1.1.1](https://github.com/XyncTeam/Apk-SignerV2/releases/download/KeystoreGen/keystore-generator-1-1-1.caproj)** — buat yang mau ngoprek.
 - **[Lihat rilis KeyGen](https://github.com/XyncTeam/Apk-SignerV2/releases/tag/KeystoreGen)** — detail dan file rilis.
 
-KeyGen support format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS, dengan pilihan RSA, EC, atau DSA. Waktu bikin key:
+KeyGen support format JKS, PKCS12 (`.p12` / `.pfx`), dan BKS dengan RSA, EC, atau DSA. Cara nyimpennya:
 
-- Kalau ApkSigner udah keinstall, lu bisa pilih **simpan lokal** atau **kirim langsung ke ApkSigner**. Kalau belum keinstall, hasilnya disimpen lokal di `/storage/emulated/0/Xync KeyGen/` setelah lu kasih izin akses semua file.
-- Pengiriman langsung butuh ApkSigner yang support import, dan **kedua app harus ditandatangani pakai key signing yang sama**. Ini beda dari key baru yang lu buat di KeyGen.
-- ApkSigner nerima `.jks` dan `.p12`. Kalau lu pilih `.pfx` buat dikirim, KeyGen otomatis ngirimnnya sebagai `.p12`. BKS cuma bisa disimpen lokal.
-- Kalau lu pilih simpan ke ApkSigner, key-nya nyimpen di folder milik ApkSigner, **bukan sekaligus bikin salinan lokal**.
+- Kalau ApkSigner kepasang, pilih **local storage** atau **ApkSigner**. Kalau nggak, file disimpan lokal di `/storage/emulated/0/Xync KeyGen/` setelah izin akses file dikasih.
+- Transfer langsung itu wajib ApkSigner yang support import dan kedua app ditandatangani pakai **app signing key yang sama**. Ini beda sama key baru yang dibikin KeyGen ya, bos.
+- ApkSigner terima `.jks` dan `.p12`. KeyGen ngirim `.pfx` sebagai `.p12`, BKS cuma bisa disimpan lokal.
+- Kalau pilih ApkSigner, keystore disimpan di folder khusus app ApkSigner dan **nggak** bikin salinan lokal juga.
 
 ## Cara sign APK
 
-1. Buka app-nya. Kalau diminta, kasih izin **akses semua file** biar hasil signing bisa disimpen ke penyimpanan bersama.
+1. Buka app. Kalau diminta, izinin **akses semua file** biar output bisa disimpan ke storage utama.
 2. Pilih APK yang mau di-sign.
-3. Import keystore `.jks` / `.p12`, atau pilih dari daftar keystore yang udah tersimpan.
-4. Isi alias dan password yang sesuai.
+3. Import keystore `.jks` / `.p12`, atau pilih dari keystore tersimpan.
+4. Isi alias dan password yang cocok.
 5. Pilih skema signing yang lu butuhin.
-6. Kalau mau pakai proteksi anti-resign, aktifin **Anti-resign** dan baca dialog Beta-nya dulu. Ini opsional dan default-nya OFF.
-7. Tekan **Sign APK**, terus cek hasilnya di folder output.
+6. Kalau mau proteksi, aktifin **Anti-resign** dan baca dialog Beta-nya. Ini opsional dan default-nya OFF.
+7. Tap **Sign APK**, terus cari hasilnya di folder output.
 
-**V4 butuh V2 atau V3 aktif.** File V4 disimpen terpisah dari APK, bukan dimasukin ke dalem APK.
+**V4 wajib bareng V2 atau V3.** File V4 disimpan terpisah dari APK, bukan ditempel di dalem APK.
 
 ### Mau rotasi key V3.1?
 
 1. Aktifin **V3.1**.
-2. Pakai input keystore utama buat **key lama**.
-3. Pilih **key baru**, isi alias dan password-nya.
-4. Kalau password private key-nya beda, isi kolom password key yang opsional.
-5. Jalanin signing. App bakal otomatis bikin lineage dari key lama ke key baru.
+2. Field keystore utama pakai buat **key lama**.
+3. Pilih **key baru**, terus isi alias dan password-nya.
+4. Kalau password private key beda, isi field password key opsionalnya.
+5. Gas sign. App bakal bikin signing lineage dari key lama ke key baru.
 
-Rotasi ini targetnya mulai **Android 13 / API 33**. Key baru dipake mulai versi tersebut; Android versi lama yang didukung APK tetap pakai key lama lewat skema yang sesuai.
+Rotasi mulai jalan di **Android 13 / API 33**. Key baru dipakai mulai versi itu; Android lebih lama yang disupport APK tetap pakai key lama lewat skema yang relevan.
 
 ## Proteksi anti-resign · Beta
 
-Mau APK hasil signing lu nggak bisa dibuka setelah di-resign pakai sertifikat lain? Aktifin **Anti-resign** sebelum sign. App bakal nyisipin provider startup dan DEX guard ke APK output, terus nge-pin **fingerprint SHA-256 sertifikat** dari keystore yang lu pilih. Private key lu **nggak dimasukin ke APK** kok, tenang.
+Mau APK hasil sign lu nolak jalan kalau di-resign orang pakai sertifikat lain? Aktifin **Anti-resign** sebelum sign. App bakal nyuntikin startup provider + DEX guard ke APK output, terus nge-pin **fingerprint SHA-256 sertifikat** dari keystore pilihan lu. Private key lu **nggak dimasukin ke APK**, aman.
 
 ### Pasang proteksi pertama kali
 
@@ -103,9 +111,9 @@ Mau APK hasil signing lu nggak bisa dibuka setelah di-resign pakai sertifikat la
 2. Pilih keystore, isi alias/password, atur skema signing.
 3. Aktifin **Anti-resign**.
 4. Baca dialog Beta-nya, terus pilih **Mengerti** buat lanjut. Kalau lu pilih **Batal** atau nutup dialog tanpa setuju, switch balik ke OFF otomatis.
-5. Biarin **Perbarui key proteksi APK ini** nggak dicentang kalau input-nya APK asli yang belum ada guard-nya. Sign seperti biasa, terus instal dan uji hasilnya dulu sebelum disebarkan.
+5. Biarin **Perbarui key proteksi APK ini** nggak dicentang kalau input-nya APK asli yang belum ada guard-nya. Sign seperti biasa, terus install dan uji hasilnya dulu sebelum disebarkan.
 
-Pesan yang muncul waktu proteksi diaktifin:
+Pesan dialog proteksinya kira-kira begini:
 
 > Fitur ini masih beta, jadi belum sempurna dan di beberapa apk kadang work kadang juga gagal, saya sebagai developer masih mengembangkan proyek ini, jadi mohon bersabar
 
@@ -120,28 +128,19 @@ Pesan yang muncul waktu proteksi diaktifin:
 
 ### Mau pindah key tanpa balik ke APK asli?
 
-Bisa, selama APK terproteksinya masih valid dan lu masih punya **private key pemilik terkini**. Contoh: APK sekarang diproteksi key **A**, mau dipindah ke **B**:
+Kalau APK input udah terproteksi Xync dan lu mau pindahin proteksinya ke key lain:
 
-1. Pilih APK terproteksi A yang masih utuh — bukan hasil resign beda key yang guard-nya udah nolak startup.
-2. Di **keystore utama**, pilih **B** beserta alias/password-nya. Ini key buat hasil signing biasa.
-3. Aktifin **Anti-resign**, setujui dialog Beta, lalu centang **Perbarui key proteksi APK ini**.
-4. Di bagian **KEY PEMILIK**, pilih keystore **A** dari file atau daftar tersimpan. Isi alias, password keystore, dan password private key kalau beda.
-5. Sign. Guard lama bakal diganti, bukan ditumpuk.
+1. Aktifin **Anti-resign**.
+2. Centang **Perbarui key proteksi APK ini**.
+3. Pilih keystore **PEMILIK** yang sekarang aktif — alias, password keystore, dan password private key-nya harus bener. Jangan ketuker sama key target.
+4. Pilih keystore target buat sign output dan pin proteksi baru, terus atur skema signing.
+5. Tap **Sign APK**.
 
-### Kalau sekalian rotasi V3.1?
-
-Buat APK terproteksi yang mau diperbarui, tetap aktifin **Anti-resign** dan **Perbarui key proteksi APK ini**, terus bedain fungsi tiap key:
-
-| Skenario | Keystore utama / key lama | Key baru di bagian V3.1 | KEY PEMILIK |
-| --- | --- | --- | --- |
-| Rotasi pertama A → B dari APK terproteksi A | A | B | A |
-| Lanjut A → B ke C, sambil nahan A buat Android lama | A | C | B |
-
-Di contoh kedua, lineage diterusin jadi **A → B → C**. Key pemilik ngikutin sertifikat terakhir yang berlaku di Android 13+, bukan key historis lama. Pin guard ngikutin hasilnya: A sebelum API 33, C mulai API 33. **V4 juga tetap butuh V2 atau V3**, bukan skema yang bisa berdiri sendiri.
+App bakal verifikasi dua lapis: bukti private key owner harus cocok sama sertifikat yang di-pin, dan signature APK input harus masih valid + cocok sama pin terakhir. Kalau lolos, guard lama diganti sama template `protectV2.dex` yang sama dan policy di-rewrap. Guard nggak ditumpuk, tenang.
 
 ### Pin proteksinya disimpan di mana?
 
-Guard baru nggak lagi nulis fingerprint spesifik APK sebagai string langsung di DEX. Pin disimpen dalam policy **AES-256-GCM**, dengan key AES 32 byte dan nonce 12 byte yang diacak tiap kali proteksi dibuat atau diperbarui:
+Guard baru nggak lagi nulis fingerprint spesifik APK sebagai string langsung di DEX. Pin disimpen dalam policy **AES-256-GCM**, dengan key AES 32 byte yang dibungkus (wrapped) sekali lagi pakai AES-256-GCM, salt 16 byte + nonce 12 byte yang diacak tiap proteksi dibuat/diperbarui:
 
 ```text
 assets/xync_protect/
@@ -151,9 +150,11 @@ assets/xync_protect/
 
 Ciphertext-nya diiket ke nama package lewat AAD. Kalau datanya hilang, rusak, atau gagal autentikasi, guard langsung nolak startup. **Key AES ini bukan private key signing lu** — private key dan password signing lu nggak masuk ke output.
 
-Tapi jangan salah paham: karena key AES ikut ada di APK, orang yang ngebongkar APK masih bisa mendekripsi atau bikin ulang policy. Ini **obfuscation**, bukan tempat nyimpen rahasia yang beneran aman. Sertifikat Android sendiri juga publik dan fingerprint-nya bisa dihitung dari signature APK.
+Di 1.2.7, sisi signer-nya diketatin lagi: template `protectV2.dex` wajib lolos hash pin SHA-256 + cek header DEX + SHA-1 signature + Adler32 checksum sebelum dipakai. String sensitif buat wrap/AAD nggak lagi ditulis polosan di kode signer, dan material key/pin di memory di-wipe abis dipakai. Ditambah release build pakai R8 ketat, jadi kode decrypt-nya nggak cuma disimpen polosan nungguin diintip orang.
 
-**Batas dukungan Beta:** APK tunggal/standalone, satu process, punya `classes.dex` dengan urutan DEX lengkap, dan minSdk APK **21+**. Ini syarat APK yang diproses, **bukan** penurunan syarat Android 11+ buat app ApkSigner-nya sendiri.
+Tapi jangan salah paham: karena key AES ikut ada di APK, orang yang ngebongkar APK masih bisa mendekripsi atau bikin ulang policy. Ini **ngehambat orang males**, buat naikin effort reversing — bukan tempat nyimpen rahasia yang beneran aman. Sertifikat Android sendiri juga publik dan fingerprint-nya bisa dihitung dari signature APK.
+
+**Batas dukungan Beta:** APK tunggal/standalone, satu process, punya `classes.dex` dengan urutan DEX lengkap, dan minSdk APK **21+**. Ini syarat APK yang diproses, **bukan** syarat Android 11+ buat app ApkSigner-nya sendiri.
 
 Split APK, multi-process/isolated process, sharedUserId, dan APK tanpa kode belum didukung. APK dengan packer atau proteksi integritas sendiri juga bisa gagal setelah dimodifikasi. APK yang udah punya guard lama bisa dimigrasi lewat **Perbarui key proteksi**, tapi cuma kalau format DEX guard-nya dikenal dan bukti key pemilik cocok. Guard hasil modifikasi/merge atau versi yang nggak dikenal ditolak — kalau begini, balik aja ke APK asli yang belum diproteksi. Mematikan switch **nggak otomatis ngehapus guard yang udah ada** di APK input.
 
@@ -185,7 +186,7 @@ Tanpa file pendamping, V1/V2/V3/V3.1 tetap diperiksa. **V4 ditandai tidak diperi
 └── nama_signed.apk.idsig
 ```
 
-Kalau nama file udah ada sebelumnya, app otomatis nambahin nomor biar nggak ketimpa. Lokasi di atas buat penyimpanan utama pengguna Android.
+Kalau nama file udah ada sebelumnya, app otomatis nambahin nomor biar nggak ketimpa.
 
 ## Mau build sendiri?
 
@@ -195,14 +196,18 @@ Download arsip project dari [Releases](https://github.com/XyncTeam/Apk-SignerV2/
 
 Konfigurasi build sekarang:
 
-| Komponen | Versi |
+| Komponen | Versi / setting |
 | --- | --- |
 | Java language level | 11 |
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 30 |
+| Versi app | 1.2.7 Beta (11) |
+| Release hardening | `minifyEnabled = true`, `shrinkResources = true` (R8/ProGuard di `proguard-rules.pro`) |
 | Android apksig | 8.7.2 |
 | Material Components | 1.14.0, pakai tema Material 3 |
 | Bouncy Castle | 1.78.1 |
+
+Catatan penting soal R8: rule di `proguard-rules.pro` sengaja **nggak nge-keep** `AntiResignHelper` / `GuardManifest` pakai nama asli, biar kode wrap/unwrap key + policy di release ke-obfuscate maksimal. Yang dikeep cuma entry point Android (activity/provider dari manifest), custom view dari XML, dan constructor `DialogUpdate`. Kalau lu nambah kode baru yang dicari pakai reflection, pastiin lu nambah keep rule-nya — jangan asal keep semua helper.
 
 Ini **bukan project Gradle standar**: repo-nya pakai `module.toml` dan nggak nyertain Gradle Wrapper. Jadi jangan langsung ngandelin `./gradlew` atau workflow Android Studio tanpa adaptasi konfigurasi build dulu.
 
@@ -234,6 +239,7 @@ Apk-SignerV2/
 │   └── project/
 │       └── app/
 │           ├── module.toml
+│           ├── proguard-rules.pro
 │           └── src/main/
 ├── KeystoreGenerator/
 │   └── project/
@@ -247,7 +253,7 @@ Apk-SignerV2/
 
 ## Kontribusi & laporan bug
 
-Ada bug atau ide fitur? [Buka issue](https://github.com/XyncTeam/Apk-SignerV2/issues) atau kirim pull request. Biar gampang dicek, sertakan versi app, versi Android, langkah reproduksi, dan pesan error yang relevan. Kalau perlu nyertain log, bersihin dulu data sensitifnya.
+Ada bug atau ide fitur? [Buka issue](https://github.com/XyncTeam/Apk-SignerV2/issues) atau kirim pull request. Biar gampang dicek, sertakan versi app, versi Android, langkah reproduksi, dan pesan error yang relevan. Kalau perlu nyertain log, bersihin dulu data sensitifnya — password keystore jangan ikut ditempel, bos.
 
 ## Lisensi
 

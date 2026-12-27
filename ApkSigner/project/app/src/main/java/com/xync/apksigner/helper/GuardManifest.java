@@ -22,6 +22,8 @@ final class GuardManifest {
     private int applicationEnd = -1;
     private String packageName;
     private int guardCount;
+    private boolean currentGuard;
+    private int guardChunk = -1;
     private String appProcess;
     private final List<String> processes = new ArrayList<>();
 
@@ -129,7 +131,10 @@ final class GuardManifest {
                     if (process != null) processes.add(process);
                     if ("true".equals(attribute(c, ANDROID, "isolatedProcess"))) fail("Anti-resign Beta belum mendukung isolated process.");
                     if ("provider".equals(tag)
-                            && AntiResignHelper.PROVIDER.equals(attribute(c, ANDROID, "name"))) {
+                            && (AntiResignHelper.PROVIDER.equals(attribute(c, ANDROID, "name"))
+                            || AntiResignHelper.OLD_PROVIDER.equals(attribute(c, ANDROID, "name")))) {
+                        currentGuard = AntiResignHelper.PROVIDER.equals(attribute(c, ANDROID, "name"));
+                        guardChunk = k;
                         guardCount++;
                         if (guardCount > 1) fail("Provider guard ganda tidak didukung.");
                     }
@@ -182,10 +187,33 @@ final class GuardManifest {
     }
 
     boolean hasGuard() { return guardCount == 1; }
+    boolean isCurrentGuard() { return currentGuard; }
     String packageName() { return packageName; }
 
     byte[] protect() throws IOException {
-        if (hasGuard()) return input.clone();
+        if (hasGuard()) {
+            if (currentGuard) return input.clone();
+            int clazz = add(AntiResignHelper.PROVIDER);
+            byte[] c = chunks.get(guardChunk).clone();
+            int count = u16(c, 28), size = u16(c, 26), start = 16 + u16(c, 24);
+            boolean replaced = false;
+            for (int i = 0; i < count; i++) {
+                int p = start + i * size;
+                if (ANDROID.equals(text(i32(c, p))) && "name".equals(text(i32(c, p + 4)))) {
+                    put32(c, p + 8, clazz); c[p + 15] = 3; put32(c, p + 16, clazz);
+                    replaced = true;
+                }
+            }
+            if (!replaced) throw new IOException("Nama provider lama tidak ditemukan.");
+            ByteArrayOutputStream migrated = new ByteArrayOutputStream();
+            migrated.write(new byte[8]);
+            for (int k = 0; k < chunks.size(); k++) {
+                migrated.write(k == poolIndex ? buildPool() : k == guardChunk ? c : chunks.get(k));
+            }
+            byte[] result = migrated.toByteArray();
+            put16(result, 0, 3); put16(result, 2, 8); put32(result, 4, result.length);
+            return result;
+        }
         int tag = add("provider");
         int name = add("name"), exported = add("exported"), authorities = add("authorities");
         int initOrder = add("initOrder"), directBoot = add("directBootAware");

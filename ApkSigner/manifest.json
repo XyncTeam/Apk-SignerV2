@@ -1,11 +1,11 @@
 {
   "format": 1,
   "kind": "project",
-  "name": "ApkSigner 1.2.5 Beta",
+  "name": "ApkSigner 1.2.7 Beta (11)",
   "description": "",
   "author": "XyncTeam [Project]",
   "createdBy": "CodeAssist",
-  "exportedAt": 1796447753188,
+  "exportedAt": 1798357832448,
   "isAndroid": true,
   "packageName": "com.xync.apksigner",
   "moduleCount": 1,
@@ -17,12 +17,12 @@
       "name": "app",
       "path": "app",
       "type": "android-app",
-      "files": 37,
-      "size": 236955
+      "files": 39,
+      "size": 265591
     }
   ],
-  "fileCount": 41,
-  "uncompressedSize": 243583,
+  "fileCount": 44,
+  "uncompressedSize": 272787,
   "hasBundledDeps": true,
   "iconEntry": null,
   "store": null

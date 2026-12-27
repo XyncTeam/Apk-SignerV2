@@ -3,7 +3,7 @@
   "projects": [
     {
       "id": "ApkSigner 1.1.9",
-      "name": "ApkSigner 1.2.5 Beta",
+      "name": "ApkSigner 1.2.7 Beta (11)",
       "root": "",
       "buildSystem": "native",
       "settings": {},

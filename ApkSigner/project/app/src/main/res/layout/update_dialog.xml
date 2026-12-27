@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="false"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingLeft="24dp"
+        android:paddingTop="26dp"
+        android:paddingRight="24dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/updateEyebrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingLeft="14dp"
+            android:paddingTop="7dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="7dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.16"
+            android:text="UPDATE BARU"
+            android:textColor="#A1E8F4"
+            android:textSize="10sp" />
+
+        <FrameLayout
+            android:id="@+id/updateLogoFrame"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_marginTop="18dp"
+            android:background="@android:color/transparent"
+            android:importantForAccessibility="noHideDescendants">
+
+            <ImageView
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_app_logo" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/updateVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:letterSpacing="0.03"
+            android:text="V1.2.7"
+            android:textColor="#F2F8FC"
+            android:textSize="30sp"
+            android:accessibilityHeading="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="Proteksi makin gila. Tampilan makin kece."
+            android:textColor="#A8BDCE"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/updateDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.10"
+                android:text="APA YANG BARU?"
+                android:textColor="#8CE0FF"
+                android:textSize="10sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="01   Enkripsi policy makin diketatin"
+                android:textColor="#EDF5FA"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="Key AES tetap dibungkus AES-256-GCM lapis dua, salt + nonce random per APK. Material key di-wipe abis dipakai, string sensitif di signer nggak ditulis polosan lagi."
+                android:textColor="#A8BDCE"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="02   Java decrypt kena R8 ketat"
+                android:textColor="#EDF5FA"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="Release build sekarang minify + shrink aktif. Nama class/member helper decrypt diobok-abrik R8, SourceFile dan line number dibuang biar orang luar makin susah ngoprek isinya."
+                android:textColor="#A8BDCE"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="03   Guard ProtectV2 tetep aman"
+                android:textColor="#EDF5FA"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="Template protectV2.dex divalidasi lebih ketat: hash pin, header DEX, SHA-1 signature, sama Adler32 checksum. Update proteksi tetep wajib pake key owner yang valid, bos."
+                android:textColor="#A8BDCE"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/updateOk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="54dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="Ok"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            app:cornerRadius="17dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="© XyncTeam 2026-2027"
+            android:textColor="#6F899E"
+            android:letterSpacing="0.16"
+            android:textSize="9sp" />
+
+    </LinearLayout>
+</ScrollView>

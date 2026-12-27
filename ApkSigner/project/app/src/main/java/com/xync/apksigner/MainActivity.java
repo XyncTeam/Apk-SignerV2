@@ -274,10 +274,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onPostResume() {
         super.onPostResume();
 
-        if (startupStorageChecked || isFinishing() || isDestroyed()) return;
-        startupStorageChecked = true;
-        if (!storagePermissionInFlight && !Environment.isExternalStorageManager()) {
-            openStorageSettings(false);
+        if (isFinishing() || isDestroyed()) return;
+        if (!startupStorageChecked) {
+            startupStorageChecked = true;
+            if (!storagePermissionInFlight && !Environment.isExternalStorageManager()) {
+                openStorageSettings(false);
+            }
+        }
+        if (!storagePermissionInFlight && !isSigning && !isVerifying) {
+            com.xync.apksigner.dialog.DialogUpdate.showIfNeeded(this);
         }
     }
 
@@ -941,7 +946,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private byte[] loadGuardTemplate() throws IOException {
-        try (java.io.InputStream input = getAssets().open("xync_guard.dex");
+        try (java.io.InputStream input = getAssets().open("protectV2.dex");
              java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096];
             int count;
@@ -962,13 +967,6 @@ public class MainActivity extends AppCompatActivity {
         btnVerifyApk.setAllCaps(false);
         panel.addView(btnVerifyApk, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView hint = new TextView(this);
-        hint.setText("Versi 1.2.0 Beta · Deteksi otomatis .idsig/.idsign di folder APK."
-                + " Jika folder dibatasi provider, file V4 bisa dipilih dari dialog hasil.");
-        hint.setTextColor(0xFFAAB2BD);
-        hint.setTextSize(12);
-        hint.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
-        panel.addView(hint);
         container.addView(panel, Math.min(2, container.getChildCount()),
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT));
