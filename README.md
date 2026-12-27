@@ -26,7 +26,7 @@ Semua proses signing dan verifikasi jalan di perangkat lu sendiri. Project-nya d
 
 ## Download
 
-Versi sekarang: **1.2.7 Beta** (versionCode **11**). Di update ini proteksinya diketatin lagi: policy tetap pakai **AES-256-GCM**, key-nya dibungkus enkripsi, template guard `protectV2.dex` divalidasi lebih galak, dan build release sekarang jalan pakai **R8 ketat** (`minifyEnabled` + `shrinkResources` aktif) biar kode decrypt di signer nggak gampang dibaca orang luar.
+Versi sekarang: **1.2.7 Beta** (versionCode **11**). Di update ini proteksinya diketatin lagi: policy tetap pakai **AES-256-GCM**, key-nya dibungkus enkripsi, template guard `protectV2.dex` divalidasi lebih galak, dan dex guard `protectV2.dex` sendiri sekarang dibangun pakai **R8** biar kode decrypt di dalem APK terproteksi nggak gampang dibaca orang luar. Build signer-nya sendiri sengaja **tanpa R8/minify** biar enteng pas di-build di HP.
 
 > Ini rilis **Beta**, bukan final yang sok suci. Proteksi masih dikembangin dan belum tentu cocok sama semua APK. Backup APK asli sama keystore lu, bos.
 
@@ -39,8 +39,8 @@ Versi sekarang: **1.2.7 Beta** (versionCode **11**). Di update ini proteksinya d
 ## Yang baru di 1.2.7
 
 - **Enkripsi diketatin lagi.** Format `key.bin` / `policy.bin` sengaja nggak diubah biar APK yang udah terproteksi versi lama masih bisa di-update key-nya, tapi `protectV2.dex` sekarang di-rebuild dari source aslinya pakai R8 — nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak lagi polosan di dalem DEX. Sisi signer juga diketatin: string sensitif nggak ditulis polosan, hash template dipin ke DEX baru, header DEX + SHA-1 signature + Adler32 checksum dicek semua, dan buffer key/pin di-wipe abis dipakai.
-- **R8 release jauh lebih ketat.** Release build sekarang `minifyEnabled = true` dan `shrinkResources = true`. Helper decrypt/encrypt (`AntiResignHelper`, `GuardManifest`) sengaja **nggak** dikeep pakai nama asli, jadi R8 bebas ngerename class/member, ngeratain package, dan buang `SourceFile` + line number table. Orang luar makin males ngoprek isi APK-nya.
-- **Dialog update diperbarui.** Pas pertama kali dibuka, dialog sekarang ngejelasin perubahan 1.2.7 pakai bahasa gaul: enkripsi diketatin, Java decrypt kena R8, verifikasi template `protectV2.dex` lebih ketat.
+- **Signer tanpa R8, dex guard tetap R8.** Demi HP low-end, release build ApkSigner sekarang `minifyEnabled = false` dan `shrinkResources = false` — nggak pakai R8 sama sekali, enteng kayak dulu. Yang kena R8 cuma `protectV2.dex`-nya: dibangun terpisah dari source aslinya, nama helper decrypt diobok-abrik dan string wrap/AAD/path nggak polosan. Dalem APK hasil proteksi tetep susah dibaca, HP lu tetep bisa napas.
+- **Dialog update diperbarui.** Pas pertama kali dibuka, dialog sekarang ngejelasin perubahan 1.2.7 pakai bahasa gaul: enkripsi diketatin, dex guard di-R8, verifikasi template `protectV2.dex` lebih ketat.
 - **Versi naik.** `versionName` jadi **1.2.7 Beta**, `versionCode` jadi **11**.
 
 ## Fiturnya apa aja sih?
@@ -150,7 +150,7 @@ assets/xync_protect/
 
 Ciphertext-nya diiket ke nama package lewat AAD. Kalau datanya hilang, rusak, atau gagal autentikasi, guard langsung nolak startup. **Key AES ini bukan private key signing lu** — private key dan password signing lu nggak masuk ke output.
 
-Di 1.2.7, sisi signer-nya diketatin lagi: template `protectV2.dex` wajib lolos hash pin SHA-256 + cek header DEX + SHA-1 signature + Adler32 checksum sebelum dipakai. String sensitif buat wrap/AAD nggak lagi ditulis polosan di kode signer, dan material key/pin di memory di-wipe abis dipakai. Ditambah release build pakai R8 ketat, jadi kode decrypt-nya nggak cuma disimpen polosan nungguin diintip orang.
+Di 1.2.7, sisi signer-nya diketatin lagi: template `protectV2.dex` wajib lolos hash pin SHA-256 + cek header DEX + SHA-1 signature + Adler32 checksum sebelum dipakai. String sensitif buat wrap/AAD nggak lagi ditulis polosan di kode signer, dan material key/pin di memory di-wipe abis dipakai. Dex guard-nya sendiri dibangun pakai R8 secara terpisah, jadi kode decrypt di dalem APK terproteksi nggak disimpen polosan nungguin diintip orang — sementara build signer-nya sendiri nggak pakai R8 biar enteng di HP.
 
 Tapi jangan salah paham: karena key AES ikut ada di APK, orang yang ngebongkar APK masih bisa mendekripsi atau bikin ulang policy. Ini **ngehambat orang males**, buat naikin effort reversing — bukan tempat nyimpen rahasia yang beneran aman. Sertifikat Android sendiri juga publik dan fingerprint-nya bisa dihitung dari signature APK.
 
@@ -202,12 +202,12 @@ Konfigurasi build sekarang:
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 30 |
 | Versi app | 1.2.7 Beta (11) |
-| Release hardening | `minifyEnabled = true`, `shrinkResources = true` (R8/ProGuard di `proguard-rules.pro`) |
+| Build signer | Tanpa R8: `minifyEnabled = false`, `shrinkResources = false` (HP-friendly). `protectV2.dex` dibangun terpisah pakai R8 |
 | Android apksig | 8.7.2 |
 | Material Components | 1.14.0, pakai tema Material 3 |
 | Bouncy Castle | 1.78.1 |
 
-Catatan penting soal R8: rule di `proguard-rules.pro` sengaja **nggak nge-keep** `AntiResignHelper` / `GuardManifest` pakai nama asli, biar kode wrap/unwrap key + policy di release ke-obfuscate maksimal. Yang dikeep cuma entry point Android (activity/provider dari manifest), custom view dari XML, dan constructor `DialogUpdate`. Kalau lu nambah kode baru yang dicari pakai reflection, pastiin lu nambah keep rule-nya — jangan asal keep semua helper.
+Catatan soal R8: build ApkSigner-nya sendiri **nggak pakai R8** (minify/shrink mati, `proguard-rules.pro` kosong) biar kuat di HP spek bawah. Yang di-R8 itu `protectV2.dex` guard-nya, dibangun terpisah dari source aslinya sebelum dimasukin ke assets — class provider tetep pakai nama asli, helper decrypt-nya yang diobok-abrik R8. Jadi APK hasil proteksi tetep susah dibongkar, signer-nya sendiri tetep enteng.
 
 Ini **bukan project Gradle standar**: repo-nya pakai `module.toml` dan nggak nyertain Gradle Wrapper. Jadi jangan langsung ngandelin `./gradlew` atau workflow Android Studio tanpa adaptasi konfigurasi build dulu.
 

@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="02   Java decrypt kena R8 ketat"
+                android:text="02   Dex guard di-R8 terpisah"
                 android:textColor="#EDF5FA"
                 android:textSize="13sp" />
 
@@ -119,7 +119,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="3dp"
-                android:text="Release build sekarang minify + shrink aktif. Nama class/member helper decrypt diobok-abrik R8, SourceFile dan line number dibuang biar orang luar makin susah ngoprek isinya."
+                android:text="protectV2.dex dibangun ulang dari source aslinya pakai R8 — nama helper decrypt diobok-abrik dan string sensitif nggak polosan. Build signer-nya sendiri sengaja tanpa R8 biar enteng di HP kentang, bos."
                 android:textColor="#A8BDCE"
                 android:textSize="12sp" />
 

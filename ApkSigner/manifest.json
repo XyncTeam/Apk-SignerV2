@@ -5,7 +5,7 @@
   "description": "",
   "author": "XyncTeam [Project]",
   "createdBy": "CodeAssist",
-  "exportedAt": 1798357832448,
+  "exportedAt": 1798359391534,
   "isAndroid": true,
   "packageName": "com.xync.apksigner",
   "moduleCount": 1,
@@ -18,11 +18,11 @@
       "path": "app",
       "type": "android-app",
       "files": 39,
-      "size": 265591
+      "size": 264543
     }
   ],
   "fileCount": 44,
-  "uncompressedSize": 272787,
+  "uncompressedSize": 271739,
   "hasBundledDeps": true,
   "iconEntry": null,
   "store": null

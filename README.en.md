@@ -26,7 +26,7 @@ All signing and verification runs on your own device. The project is built with 
 
 ## Download
 
-Current release: **1.2.7 Beta** (versionCode **11**). This update locks protection down harder: the policy still uses **AES-256-GCM**, the key is wrapped with another encryption layer, the `protectV2.dex` guard template gets validated way stricter, and release builds now run with **strict R8** (`minifyEnabled` + `shrinkResources` on) so the decrypt code in the signer isn't just sitting there begging to be read.
+Current release: **1.2.7 Beta** (versionCode **11**). This update locks protection down harder: the policy still uses **AES-256-GCM**, the key is wrapped with another encryption layer, the `protectV2.dex` guard template gets validated way stricter, and the `protectV2.dex` guard itself is now built with **R8** so the decrypt code inside protected APKs isn't just sitting there begging to be read. The signer's own build deliberately runs **without R8/minify** so it stays light on weak phones.
 
 > Heads up: this is still a **Beta**, not some untouchable final build. Protection is actively developed and may not play nice with every APK. Keep backups of the original APK and your keystore locked in somewhere safe, bos.
 
@@ -39,8 +39,8 @@ Current release: **1.2.7 Beta** (versionCode **11**). This update locks protecti
 ## What's new in 1.2.7
 
 - **Encryption tightened up.** The `key.bin` / `policy.bin` format stays the same on purpose so APKs protected by older builds can still migrate their keys, but `protectV2.dex` itself is now rebuilt from its original source with R8 — decrypt helper names get scrambled and the wrap/AAD/path strings no longer sit in plain text inside the DEX. The signer side is locked down too: sensitive strings aren't stored in plain text, the template hash is pinned to the new DEX, DEX header + SHA-1 signature + Adler32 checksum are all verified, and key/pin buffers get wiped after use.
-- **Release R8 goes full gremlin mode.** Release builds now use `minifyEnabled = true` and `shrinkResources = true`. The decrypt/encrypt helpers (`AntiResignHelper`, `GuardManifest`) are deliberately **not** kept under their real names, so R8 is free to rename classes/members, flatten packages, and strip `SourceFile` + line-number tables. Outsiders now have to actually work to read the APK. Sad for them.
-- **Update dialog refreshed.** First launch now shows a changelog dialog explaining the 1.2.7 changes in properly unhinged casual language: tighter encryption, strict R8 on the decrypt Java, stricter `protectV2.dex` template checks.
+- **Signer skips R8, guard dex keeps it.** For low-end phones, the ApkSigner release build now uses `minifyEnabled = false` and `shrinkResources = false` — zero R8, nice and light. The only thing R8 touches is `protectV2.dex`: built separately from its original source, decrypt helper names scrambled, wrap/AAD/path strings no longer plain text. Output APKs stay annoying to reverse; your phone stays breathing.
+- **Update dialog refreshed.** First launch now shows a changelog dialog explaining the 1.2.7 changes in properly unhinged casual language: tighter encryption, R8-built guard dex, stricter `protectV2.dex` template checks.
 - **Version bump.** `versionName` is now **1.2.7 Beta**, `versionCode` is **11**.
 
 ## What can it do?
@@ -150,7 +150,7 @@ assets/xync_protect/
 
 Ciphertext is bound to the package name via AAD. Lose it, corrupt it, or fail authentication and the guard rejects startup on the spot. **That AES key is not your signing private key** — your private key and signing password never enter the output.
 
-In 1.2.7 the signer side got the lockdown treatment: `protectV2.dex` must pass a pinned SHA-256 hash plus DEX-header, SHA-1 signature, and Adler32 checksum verification before it's used. Sensitive wrap/AAD strings are no longer written in plain text in the signer code, key/pin material is wiped from memory after use, and release builds ship with strict R8 so the decrypt path isn't just presented in a nice readable font for reverse engineers.
+In 1.2.7 the signer side got the lockdown treatment: `protectV2.dex` must pass a pinned SHA-256 hash plus DEX-header, SHA-1 signature, and Adler32 checksum verification before it's used. Sensitive wrap/AAD strings are no longer written in plain text in the signer code, key/pin material is wiped from memory after use, and the guard dex itself is built separately with R8, so the decrypt path inside protected APKs isn't just presented in a nice readable font for reverse engineers — while the signer build itself skips R8 to stay light on weak phones.
 
 Still, don't kid yourself: since the AES key lives inside the APK, anyone determined enough can decrypt or rebuild the policy. This raises the cost of reversing and blocks casual re-signing — it is **not** a vault for real secrets. Android certs are public anyway and fingerprints can be computed straight from the APK signature.
 
@@ -202,12 +202,12 @@ Current build config:
 | compileSdk / targetSdk | 36 / 36 |
 | minSdk | 30 |
 | App version | 1.2.7 Beta (11) |
-| Release hardening | `minifyEnabled = true`, `shrinkResources = true` (R8/ProGuard via `proguard-rules.pro`) |
+| Signer build | No R8: `minifyEnabled = false`, `shrinkResources = false` (phone-friendly). `protectV2.dex` is built separately with R8 |
 | Android apksig | 8.7.2 |
 | Material Components | 1.14.0 with the Material 3 theme |
 | Bouncy Castle | 1.78.1 |
 
-Important R8 note: the rules in `proguard-rules.pro` deliberately do **not** keep `AntiResignHelper` / `GuardManifest` under their real names, so release builds obfuscate the whole key wrap/unwrap + policy path as hard as possible. Only Android entry points (manifest activity/provider), the XML custom view, and the `DialogUpdate` constructor are kept. If you add reflection-based code later, add a targeted keep rule — don't just keep every helper by default. That's the whole point, bos.
+R8 note: the ApkSigner build itself runs **without R8** (minify/shrink off, `proguard-rules.pro` empty) so it survives low-end phones. What gets R8 is the `protectV2.dex` guard, built separately from its original source before being bundled as an asset — the provider class keeps its real name while its decrypt helpers get scrambled. Protected APKs stay annoying to reverse; the signer stays light.
 
 This is **not a standard Gradle project**: the repo uses `module.toml` and ships no Gradle Wrapper. Don't expect `./gradlew` or a vanilla Android Studio workflow to just work without adapting the build config first.
 
