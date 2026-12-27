@@ -4,7 +4,7 @@
 
 <h1 align="center">Xync APK Signer V2</h1>
 
-<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala. Gas!</p>
+<p align="center">Sign APK, rotasi key, cek signature — langsung dari HP, nggak perlu PC segala.</p>
 
 <p align="center">
   <a href="https://github.com/XyncTeam/Apk-SignerV2/releases/tag/Beta"><img src="https://img.shields.io/badge/ApkSigner-1.2.8%20Pre--Release-6C63E8?style=flat-square" /></a>
