@@ -56,7 +56,7 @@
             android:fontFamily="sans-serif-black"
             android:gravity="center"
             android:letterSpacing="0.03"
-            android:text="V1.2.7"
+            android:text="V1.2.8"
             android:textColor="#F2F8FC"
             android:textSize="30sp"
             android:accessibilityHeading="true" />
@@ -128,7 +128,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="03   Guard ProtectV2 tetep aman"
+                android:text="03   Fix FC dex guard"
                 android:textColor="#EDF5FA"
                 android:textSize="13sp" />
 
@@ -137,7 +137,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="3dp"
-                android:text="Template protectV2.dex divalidasi lebih ketat: hash pin, header DEX, SHA-1 signature, sama Adler32 checksum. Update proteksi tetep wajib pake key owner yang valid, bos."
+                android:text="Ref SigningInfo di dex guard yang bikin FC udah dibenerin pakai android.jar asli. Template juga divalidasi hash pin, header DEX, SHA-1 signature, sama Adler32 checksum."
                 android:textColor="#A8BDCE"
                 android:textSize="12sp" />
 

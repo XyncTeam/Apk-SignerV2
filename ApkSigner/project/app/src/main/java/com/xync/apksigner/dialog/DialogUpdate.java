@@ -20,8 +20,8 @@ import com.google.android.material.button.MaterialButton;
 import com.xync.apksigner.R;
 
 public final class DialogUpdate extends DialogFragment {
-    private static final String VERSION = "V1.2.7";
-    private static final String TAG = "xync.update.dialog.1.2.7";
+    private static final String VERSION = "V1.2.8";
+    private static final String TAG = "xync.update.dialog.1.2.8";
     private static final String PREFS = "xync_update_notice";
     private static final String SEEN = "acknowledged_version";
     private ScrollView card;
